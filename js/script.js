@@ -13,7 +13,8 @@ const produtos = [
             {tipo: "img", src: "images/produtos/produto7-3.jpeg"}
         ],
         tamanhos: "P, M, G, GG",
-        grades: Array.from({ length: 30 }, (_, i) => `${i + 1} (4 pcs)`)
+        //grades: Array.from({ length: 30 }, (_, i) => `${i + 1} (4 pcs)`)
+        grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
     },
     {
         nome: "Colete de Manga – Azul Escuro",
@@ -25,7 +26,7 @@ const produtos = [
             {tipo: "img", src: "images/produtos/produto8-3.jpeg"}
         ],
         tamanhos: "P, M, G, GG",
-        grades: Array.from({ length: 30 }, (_, i) => `${i + 1} (4 pcs)`)
+        grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
     },
     {
         nome: "Calça Jeans Mon  – Azul Claro",
@@ -37,7 +38,7 @@ const produtos = [
             {tipo: "img", src: "images/produtos/produto9-3.jpeg"}
         ],
         tamanhos: "34, 36, 38, 40, 42, 44",
-        grades: Array.from({ length: 30 }, (_, i) => `${i + 1} (6 pcs)`)
+        grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
     },
     {
         nome: "Calça Jeans Mon – Azul Escuro",
@@ -49,7 +50,7 @@ const produtos = [
             {tipo: "img", src: "images/produtos/produto10-3.jpeg"}
         ],
         tamanhos: "34, 36, 38, 40, 42, 44",
-        grades: Array.from({ length: 30 }, (_, i) => `${i + 1} (6 pcs)`)
+        grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
     },
     {
         nome: "Calça Jeans Skinny – Azul Claro",
@@ -61,7 +62,7 @@ const produtos = [
             {tipo: "img", src: "images/produtos/produto1-3.jpeg"}
         ],
         tamanhos: "36, 38, 40, 42, 44, 46",
-        grades: Array.from({ length: 30 }, (_, i) => `${i + 1} (6 pcs)`)
+        grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
     },
     {
         nome: "Calça Jeans Skinny – Azul Escuro",
@@ -73,7 +74,7 @@ const produtos = [
             {tipo: "img", src: "images/produtos/produto2-3.jpeg"}
         ],
         tamanhos: "36, 38, 40, 42, 44, 46",
-        grades: Array.from({ length: 30 }, (_, i) => `${i + 1} (6 pcs)`)
+        grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
     },
     {
         nome: "Saia Jeans Curta – Azul Médio",
@@ -84,7 +85,7 @@ const produtos = [
             {tipo: "img", src: "images/produtos/produto3-2.jpeg"}
         ],
         tamanhos: "36, 38, 40, 42, 44, 46",
-        grades: Array.from({ length: 30 }, (_, i) => `${i + 1} (6 pcs)`)
+        grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
     },
     {
         nome: "Saia Jeans Curta – Azul Escuro",
@@ -95,7 +96,7 @@ const produtos = [
             {tipo: "img", src: "images/produtos/produto4-2.jpeg"}
         ],
         tamanhos: "36, 38, 40, 42, 44, 46",
-        grades: Array.from({ length: 30 }, (_, i) => `${i + 1} (6 pcs)`)
+        grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
     },
     {
         nome: "Calça Jeans Pantalona de Elástico Azul Claro",
@@ -105,7 +106,7 @@ const produtos = [
             {tipo: "video", src: "images/videos/produto1.mp4"}
         ],
         tamanhos: "36, 38, 40, 42, 44, 46",
-        grades: Array.from({ length: 30 }, (_, i) => `${i + 1} (6 pcs)`)
+        grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
     },
     {
         nome: "Calça Jeans Wide Leg Azul Claro (Costas)",
@@ -115,7 +116,7 @@ const produtos = [
             {tipo: "video", src: "images/videos/produto2.mp4"}
         ],
         tamanhos: "36, 38, 40, 42, 44, 46",
-        grades: Array.from({ length: 30 }, (_, i) => `${i + 1} (6 pcs)`)
+        grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
     },
     {
         nome: "Calça Jeans Wide Leg Azul Médio",
@@ -125,7 +126,7 @@ const produtos = [
             {tipo: "video", src: "images/videos/produto3.mp4"}
         ],
         tamanhos: "36, 38, 40, 42, 44, 46",
-        grades: Array.from({ length: 30 }, (_, i) => `${i + 1} (6 pcs)`)
+        grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
     },
     {
         nome: "Short Meia Cocha Feminino",
@@ -135,7 +136,7 @@ const produtos = [
             {tipo: "video", src: "images/videos/produto4.mp4"}
         ],
         tamanhos: "36, 38, 40, 42, 44, 46",
-        grades: Array.from({ length: 30 }, (_, i) => `${i + 1} (6 pcs)`)
+        grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
     },
     {
         nome: "Calça Jeans Flare Azul Médio",
@@ -145,7 +146,7 @@ const produtos = [
             {tipo: "video", src: "images/videos/produto5.mp4"}
         ],
         tamanhos: "36, 38, 40, 42, 44, 46",
-        grades: Array.from({ length: 30 }, (_, i) => `${i + 1} (6 pcs)`)
+        grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
     },
     {
         nome: "Calça Jeans Flare Azul Claro",
@@ -155,7 +156,7 @@ const produtos = [
             {tipo: "video", src: "images/videos/produto6.mp4"}
         ],
         tamanhos: "36, 38, 40, 42, 44, 46",
-        grades: Array.from({ length: 30 }, (_, i) => `${i + 1} (6 pcs)`)
+        grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
     },
 ];
 
@@ -382,6 +383,25 @@ function atualizarCarrinho() {
         return;
     }
 
+    const numeracao = document.querySelector("#modal-info > p:nth-child(3) > b");
+
+    // Remove as tags HTML
+    const semHtml = numeracao.textContent.replace(/<[^>]*>/g, '');
+
+    // Captura o texto após "Numeração:"
+    let quantidadeNumeracoes = 1;
+    const match = semHtml.match(/Numeração:\s*(.*)/);
+
+    if (match) {
+        quantidadeNumeracoes = match[1]
+            .split(',')
+            .map(item => item.trim())
+            .filter(Boolean)
+            .length;
+    }
+
+    console.log("Quantidade:", quantidadeNumeracoes);
+
     cartItems.innerHTML = carrinho.map(item => {
 
         // EX: "2 (6 pcs)"
@@ -400,7 +420,7 @@ function atualizarCarrinho() {
                 .replace(',', '.')
         ) || 0;
 
-        const totalItem = grades * pcs * precoUnitario;
+        const totalItem = grades * quantidadeNumeracoes * precoUnitario;
 
         return `
             <div class="cart-item">
