@@ -506,7 +506,7 @@ function finalizarPedido() {
     mensagem += `*TOTAL: R$ ${total.toFixed(2).replace('.', ',')}*\n\n`;
 
     const url = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(mensagem)}`;
-    window.open(url, '_blank');
+    window.location.href = url;
 }
 
 // FUNÇÃO PARA PAUSAR TODOS OS VÍDEOS
