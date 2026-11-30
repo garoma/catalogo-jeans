@@ -160,209 +160,341 @@ const produtos = [
     },
 ];
 
-// VARIÁVEIS GLOBAIS
-let carouselPositions = [];
-let modalPosition = 0;
-let currentProduct = null;
-let carrinho = [];
 
+// ========================================
+// JOKER JEANS - NOVA EXPERIÊNCIA DE COMPRA
+// ========================================
+
+let carrinho = [];
+let currentProduct = null;
+let modalPosition = 0;
+let categoriaAtual = "Todos";
+
+const dinheiro = valor =>
+    valor.toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+    });
+
+function precoNumerico(preco) {
+    return Number(
+        String(preco)
+            .replace("R$", "")
+            .replace(/\s/g, "")
+            .replace(/\./g, "")
+            .replace(",", ".")
+    ) || 0;
+}
+
+// Quantidade de peças em cada grade
+function pecasPorGrade(produto) {
+    return produto.tamanhos
+        .split(",")
+        .map(t => t.trim())
+        .filter(Boolean).length;
+}
+
+function categoriaProduto(produto) {
+    const nome = produto.nome.toLowerCase();
+
+    if (nome.includes("colete")) return "Coletes";
+    if (nome.includes("saia")) return "Saias";
+    if (nome.includes("short")) return "Shorts";
+
+    return "Calças";
+}
+
+// ========================================
 // INICIALIZAÇÃO
+// ========================================
+
 function init() {
-    carouselPositions = new Array(produtos.length).fill(0);
     renderProdutos();
     atualizarCarrinho();
-}
 
-// RENDERIZAR PRODUTOS
-function renderProdutos() {
-    const grid = document.getElementById('produtos-grid');
-    grid.innerHTML = produtos.map((produto, index) => `
-        <div class="produto-card" onclick="openModal(${index})">
-            <div class="carousel" id="carousel-${index}">
-                <div class="carousel-images">
-                    ${produto.midias.map(m => 
-                        m.tipo === 'video' 
-                            ? `<video 
-                                src="${m.src}" 
-                                preload="metadata"
-                                playsinline
-                                muted
-                                style="width: 100%; height: 100%; object-fit: cover; flex-shrink: 0;"
-                                onloadedmetadata="this.currentTime = 0.1; this.play();"
-                              ></video>`
-                            : `<img src="${m.src}" alt="${produto.nome}" style="width: 100%; height: 100%; object-fit: cover; flex-shrink: 0;">`
-                    ).join('')}
-                </div>
-                <button class="carousel-btn prev" onclick="moveCarousel(event, ${index}, -1)">‹</button>
-                <button class="carousel-btn next" onclick="moveCarousel(event, ${index}, 1)">›</button>
-            </div>
-            <div class="dots" id="dots-${index}"></div>
-            <div class="produto-info">
-                <h3>${produto.nome}</h3>
-                <p>${produto.descricao.substring(0, 100)}...</p>
-                <div class="preco">${produto.preco}</div>
-                <button class="btn-ver-mais">Ver Detalhes</button>
-            </div>
-        </div>
-    `).join('');
+    document.getElementById("pesquisa-produto")
+        .addEventListener("input", renderProdutos);
 
-    produtos.forEach((_, i) => updateDots(i));
-}
+    document.querySelectorAll(".categoria").forEach(botao => {
+        botao.addEventListener("click", () => {
+            categoriaAtual = botao.dataset.categoria;
 
-// CARROSSEL DOS CARDS
-function moveCarousel(event, index, direction) {
-    event.stopPropagation();
-    const images = document.querySelector(`#carousel-${index} .carousel-images`);
-    const totalImages = produtos[index].midias.length;
-    carouselPositions[index] = (carouselPositions[index] + direction + totalImages) % totalImages;
-    images.style.transform = `translateX(-${carouselPositions[index] * 100}%)`;
-    updateDots(index);
-}
+            document.querySelectorAll(".categoria")
+                .forEach(b => b.classList.remove("ativa"));
 
-function updateDots(index) {
-    const dotsContainer = document.getElementById(`dots-${index}`);
-    dotsContainer.innerHTML = '';
-    produtos[index].midias.forEach((_, i) => {
-        const dot = document.createElement('span');
-        dot.className = 'dot' + (i === carouselPositions[index] ? ' active' : '');
-        dot.onclick = (e) => {
-            e.stopPropagation();
-            carouselPositions[index] = i;
-            document.querySelector(`#carousel-${index} .carousel-images`).style.transform = `translateX(-${i * 100}%)`;
-            updateDots(index);
-        };
-        dotsContainer.appendChild(dot);
+            botao.classList.add("ativa");
+            renderProdutos();
+        });
+    });
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+            closeModal();
+            fecharCarrinho();
+        }
     });
 }
 
-// MODAL
+// ========================================
+// LISTAGEM DOS PRODUTOS
+// ========================================
+
+function renderProdutos() {
+    const grid = document.getElementById("produtos-grid");
+    const pesquisa = document.getElementById("pesquisa-produto")
+        .value.toLowerCase().trim();
+
+    const filtrados = produtos
+        .map((produto, index) => ({ produto, index }))
+        .filter(({ produto }) => {
+            const correspondeCategoria =
+                categoriaAtual === "Todos" ||
+                categoriaProduto(produto) === categoriaAtual;
+
+            const correspondePesquisa =
+                produto.nome.toLowerCase().includes(pesquisa);
+
+            return correspondeCategoria && correspondePesquisa;
+        });
+
+    document.getElementById("quantidade-produtos").textContent =
+        `${filtrados.length} modelos`;
+
+    document.getElementById("sem-produtos").hidden =
+        filtrados.length > 0;
+
+    grid.innerHTML = filtrados.map(({ produto, index }) => {
+        const primeiraMidia = produto.midias[0];
+
+        const imagem = primeiraMidia.tipo === "img"
+            ? `<img src="${primeiraMidia.src}"
+                    alt="${produto.nome}"
+                    loading="lazy">`
+            : `<video src="${primeiraMidia.src}"
+                     muted
+                     playsinline
+                     preload="metadata"></video>
+               <span class="selo-video">▶ Vídeo</span>`;
+
+        return `
+            <article class="produto-card"
+                onclick="openModal(${index})">
+
+                <div class="produto-imagem">
+                    ${imagem}
+                </div>
+
+                <div class="produto-info">
+                    <h3>${produto.nome}</h3>
+
+                    <div class="preco">
+                        ${produto.preco}
+                        <small>/ peça</small>
+                    </div>
+
+                    <button class="btn-ver-mais"
+                        onclick="event.stopPropagation(); openModal(${index})">
+                        Ver produto
+                    </button>
+                </div>
+            </article>
+        `;
+    }).join("");
+}
+
+// ========================================
+// DETALHES DO PRODUTO
+// ========================================
+
 function openModal(index) {
     currentProduct = index;
-    const modal = document.getElementById('modal');
-    const modalCarousel = document.getElementById('modal-carousel');
-    const modalInfo = document.getElementById('modal-info');
+    modalPosition = 0;
+
     const produto = produtos[index];
 
-    modalCarousel.innerHTML = `
-        <button class="carousel-btn prev" onclick="moveModalCarousel(-1)">‹</button>
-        <button class="carousel-btn next" onclick="moveModalCarousel(1)">›</button>
-        <div class="carousel-images" style="display: flex; transition: transform 0.5s;">
-            ${produto.midias.map((m, idx) => 
-                m.tipo === 'video' 
-                    ? `<video 
-                        id="modal-video-${idx}"
-                        src="${m.src}" 
-                        controls 
-                        controlsList="nodownload"
-                        playsinline
-                        preload="metadata"
-                        style="width: 100%; height: 100%; object-fit: contain; flex-shrink: 0; background: #000;"
-                      ></video>`
-                    : `<img src="${m.src}" alt="${produto.nome}" style="width: 100%; height: 100%; object-fit: contain; flex-shrink: 0;">`
-            ).join('')}
+    const modal = document.getElementById("modal");
+    const carousel = document.getElementById("modal-carousel");
+    const info = document.getElementById("modal-info");
+
+    carousel.innerHTML = `
+        <button class="carousel-btn prev"
+            onclick="moveModalCarousel(-1)">‹</button>
+
+        <button class="carousel-btn next"
+            onclick="moveModalCarousel(1)">›</button>
+
+        <div class="carousel-images" id="modal-images">
+            ${produto.midias.map(midia => {
+                if (midia.tipo === "video") {
+                    return `
+                        <video src="${midia.src}"
+                            controls
+                            controlsList="nodownload"
+                            playsinline
+                            preload="metadata"></video>
+                    `;
+                }
+
+                return `
+                    <img src="${midia.src}"
+                        alt="${produto.nome}">
+                `;
+            }).join("")}
         </div>
     `;
 
-    modalInfo.innerHTML = `
+    const quantidade = pecasPorGrade(produto);
+
+    info.innerHTML = `
         <h2>${produto.nome}</h2>
+
         <p>${produto.descricao}</p>
-        <p><b>Numeração: ${produto.tamanhos}</b></p>
-        <b/>
-        <div class="preco">${produto.preco}</div>
+
+        <div class="info-grade">
+            <strong>Numeração:</strong> ${produto.tamanhos}
+            <br>
+            <strong>Grade:</strong> ${quantidade} peças
+        </div>
+
+        <div class="preco">
+            ${produto.preco}
+            <small>/ peça</small>
+        </div>
+
         <div class="tamanho-select">
-            <label for="tamanho-select">Escolha quantidade grades:</label>
+            <label for="tamanho-select">
+                Quantidade de grades
+            </label>
+
             <select id="tamanho-select">
-                <option value="">Selecione uma grade</option>
-                ${produto.grades.map(t => `<option value="${t}">${t}</option>`).join('')}
+                <option value="">Selecione a quantidade</option>
+                ${produto.grades.map(grade => `
+                    <option value="${parseInt(grade, 10)}">
+                        ${grade} ${parseInt(grade, 10) === 1 ? "grade" : "grades"}
+                    </option>
+                `).join("")}
             </select>
         </div>
-        <button class="btn-ver-mais" onclick="adicionarAoCarrinho()">Adicionar ao Carrinho</button>
+
+        <button class="btn-adicionar"
+            onclick="adicionarAoCarrinho()">
+            Adicionar ao pedido
+        </button>
     `;
 
-    updateModalDots();
-    modalPosition = 0;
-    modal.style.display = 'block';
-    document.body.style.overflow = 'hidden';
-    
-    // Pausar todos os vídeos quando abrir o modal
+    atualizarModalDots();
+
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+
     pauseAllVideos();
 }
 
 function closeModal() {
+    const modal = document.getElementById("modal");
+
+    if (modal.style.display !== "block") return;
+
     pauseAllVideos();
-    document.getElementById('modal').style.display = 'none';
-    document.body.style.overflow = 'auto';
+    modal.style.display = "none";
+    document.body.style.overflow = "";
 }
 
 function moveModalCarousel(direction) {
+    const total = produtos[currentProduct].midias.length;
+
+    if (total <= 1) return;
+
     pauseAllVideos();
-    const images = document.querySelector('#modal-carousel .carousel-images');
-    const totalImages = produtos[currentProduct].midias.length;
-    modalPosition = (modalPosition + direction + totalImages) % totalImages;
-    images.style.transform = `translateX(-${modalPosition * 100}%)`;
-    updateModalDots();
+
+    modalPosition =
+        (modalPosition + direction + total) % total;
+
+    document.getElementById("modal-images").style.transform =
+        `translateX(-${modalPosition * 100}%)`;
+
+    atualizarModalDots();
 }
 
-function updateModalDots() {
-    const dotsContainer = document.getElementById('modal-dots');
-    dotsContainer.innerHTML = '';
-    produtos[currentProduct].midias.forEach((_, i) => {
-        const dot = document.createElement('span');
-        dot.className = 'dot' + (i === modalPosition ? ' active' : '');
-        dot.onclick = () => {
-            pauseAllVideos();
-            modalPosition = i;
-            document.querySelector('#modal-carousel .carousel-images').style.transform = `translateX(-${i * 100}%)`;
-            updateModalDots();
-        };
-        dotsContainer.appendChild(dot);
+function atualizarModalDots() {
+    const container = document.getElementById("modal-dots");
+    const midias = produtos[currentProduct].midias;
+
+    container.innerHTML = midias.map((_, index) => `
+        <span class="dot ${index === modalPosition ? "active" : ""}"
+            onclick="selecionarMidia(${index})">
+        </span>
+    `).join("");
+
+    const botoes = document.querySelectorAll(
+        "#modal-carousel .carousel-btn"
+    );
+
+    botoes.forEach(botao => {
+        botao.style.display = midias.length > 1 ? "flex" : "none";
     });
 }
 
-// CARRINHO
-function toggleCart() {
-    const sidebar = document.getElementById('cart-sidebar');
-    sidebar.classList.toggle('active');
+function selecionarMidia(index) {
+    pauseAllVideos();
+
+    modalPosition = index;
+
+    document.getElementById("modal-images").style.transform =
+        `translateX(-${index * 100}%)`;
+
+    atualizarModalDots();
 }
 
-function adicionarAoCarrinho() {
-    const tamanhoSelect = document.getElementById('tamanho-select');
-    const tamanho = tamanhoSelect.value;
+function pauseAllVideos() {
+    document.querySelectorAll("video").forEach(video => {
+        video.pause();
+    });
+}
 
-    if (!tamanho) {
-        alert('Por favor, selecione uma grade!');
+// ========================================
+// ADICIONAR AO CARRINHO
+// ========================================
+
+function adicionarAoCarrinho() {
+    const select = document.getElementById("tamanho-select");
+    const grades = Number(select.value);
+
+    if (!grades) {
+        alert("Selecione a quantidade de grades.");
         return;
     }
 
     const produto = produtos[currentProduct];
-    
-    // Se o produto tem vídeo, usa a primeira imagem se houver, senão cria um placeholder
-    let imagemCarrinho = produto.midias.find(m => m.tipo === 'img')?.src;
-    if (!imagemCarrinho) {
-        // Se só tem vídeo, usa um ícone de vídeo ou a primeira mídia
-        imagemCarrinho = produto.midias[0].src;
-    }
-    
+    const quantidadePecas = pecasPorGrade(produto);
+
     const item = {
-        id: Date.now(),
+        id: Date.now() + Math.random(),
         produtoId: currentProduct,
         nome: produto.nome,
-        preco: produto.preco,
-        tamanho: tamanho,
-        imagem: imagemCarrinho,
-        temVideo: produto.midias[0].tipo === 'video'
+        preco: precoNumerico(produto.preco),
+        grades: grades,
+        pecasPorGrade: quantidadePecas,
+        imagem: produto.midias.find(m => m.tipo === "img")?.src || "",
+        temVideo: produto.midias[0].tipo === "video"
     };
 
     carrinho.push(item);
+
     atualizarCarrinho();
     closeModal();
-    toggleCart();
-    
-    const cartBtn = document.querySelector('.cart-float');
-    cartBtn.style.transform = 'scale(1.3)';
-    setTimeout(() => {
-        cartBtn.style.transform = 'scale(1)';
-    }, 300);
+
+    abrirCarrinho();
+}
+
+// ========================================
+// CARRINHO
+// ========================================
+
+function calcularTotalItem(item) {
+    return item.grades *
+        item.pecasPorGrade *
+        item.preco;
 }
 
 function removerDoCarrinho(id) {
@@ -371,160 +503,188 @@ function removerDoCarrinho(id) {
 }
 
 function atualizarCarrinho() {
-    const cartCount = document.getElementById('cart-count');
-    const cartItems = document.getElementById('cart-items');
-    const cartTotal = document.getElementById('cart-total');
+    const cartItems = document.getElementById("cart-items");
 
-    cartCount.textContent = carrinho.length;
-
-    if (carrinho.length === 0) {
-        cartItems.innerHTML = '<p class="cart-empty">Seu carrinho está vazio</p>';
-        cartTotal.textContent = 'R$ 0,00';
-        return;
-    }
-
-    const numeracao = document.querySelector("#modal-info > p:nth-child(3) > b");
-
-    // Remove as tags HTML
-    const semHtml = numeracao.textContent.replace(/<[^>]*>/g, '');
-
-    // Captura o texto após "Numeração:"
-    let quantidadeNumeracoes = 1;
-    const match = semHtml.match(/Numeração:\s*(.*)/);
-
-    if (match) {
-        quantidadeNumeracoes = match[1]
-            .split(',')
-            .map(item => item.trim())
-            .filter(Boolean)
-            .length;
-    }
-
-    console.log("Quantidade:", quantidadeNumeracoes);
-
-    cartItems.innerHTML = carrinho.map(item => {
-
-        // EX: "2 (6 pcs)"
-        const gradeStr = item.tamanho || '';
-
-        const grades = parseInt(gradeStr) || 0;
-        const pcsMatch = gradeStr.match(/\((\d+)/);
-        const pcs = pcsMatch ? parseInt(pcsMatch[1]) : 0;
-
-        // EX: "R$ 28,00"
-        const precoUnitario = Number(
-            item.preco
-                .toString()
-                .replace('R$', '')
-                .replace('.', '')
-                .replace(',', '.')
-        ) || 0;
-
-        const totalItem = grades * quantidadeNumeracoes * precoUnitario;
-
-        return `
-            <div class="cart-item">
-                ${item.temVideo 
-                    ? `<div class="cart-item-img" style="background:#000; display:flex; align-items:center; justify-content:center; color:white; font-size:30px;">🎥</div>`
-                    : `<img src="${item.imagem}" alt="${item.nome}" class="cart-item-img">`
-                }
-                <div class="cart-item-info">
-                    <h4>${item.nome}</h4>
-                    <p>Grades: ${item.tamanho}</p>
-                    <p class="cart-item-price">R$ ${totalItem.toFixed(2)}</p>
-                </div>
-                <button class="cart-item-remove" onclick="removerDoCarrinho(${item.id})">×</button>
-            </div>
-        `;
-    }).join('');
-    
-
-    const total = carrinho.reduce((sum, item) => {
-
-        // "2 (6 pcs)"
-        const gradeStr = item.tamanho || '';
-
-        const grades = parseInt(gradeStr) || 0;
-        const pcsMatch = gradeStr.match(/\((\d+)/);
-        const pcs = pcsMatch ? parseInt(pcsMatch[1]) : 0;
-
-        // "R$ 28,00"
-        const precoUnitario = Number(
-            item.preco
-                .toString()
-                .replace('R$', '')
-                .replace('.', '')
-                .replace(',', '.')
-        ) || 0;
-
-        const totalItem = grades * pcs * precoUnitario;
-
-        return sum + totalItem;
-    }, 0);
-
-    cartTotal.textContent = `R$ ${total.toFixed(2).replace('.', ',')}`;
-}
-
-function finalizarPedido() {
-    if (carrinho.length === 0) {
-        alert('Seu carrinho está vazio!');
-        return;
-    }
-
-    let mensagem = '*🛍️ Novo Pedido - Jeans Feminino*\n\n';
-
-    function calcularTotalItem(item) {
-        const gradeStr = item.tamanho || '';
-
-        const grades = parseInt(gradeStr) || 0;
-        const pcs = parseInt(gradeStr.match(/\((\d+)/)?.[1]) || 0;
-
-        const precoUnitario = Number(
-            item.preco
-                .toString()
-                .replace('R$', '')
-                .replace('.', '')
-                .replace(',', '.')
-        ) || 0;
-
-        return grades * pcs * precoUnitario;
-    }
-
-    carrinho.forEach((item, index) => {
-        const totalItem = calcularTotalItem(item);
-
-        mensagem += `*${index + 1}. ${item.nome}*\n`;
-        mensagem += `   Grades: ${item.tamanho}\n`;
-        mensagem += `   Valor: R$ ${totalItem.toFixed(2).replace('.', ',')}\n\n`;
-    });
-
-    const total = carrinho.reduce(
-        (sum, item) => sum + calcularTotalItem(item),
+    const quantidadeGrades = carrinho.reduce(
+        (total, item) => total + item.grades,
         0
     );
 
-    mensagem += `*TOTAL: R$ ${total.toFixed(2).replace('.', ',')}*\n\n`;
+    document.getElementById("cart-count").textContent =
+        quantidadeGrades;
 
-    const url = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(mensagem)}`;
-    window.location.href = url;
+    if (carrinho.length === 0) {
+        cartItems.innerHTML = `
+            <p class="cart-empty">
+                Seu pedido está vazio.
+                <br><br>
+                Escolha seus modelos para começar.
+            </p>
+        `;
+
+        document.getElementById("cart-total").textContent =
+            dinheiro(0);
+
+        return;
+    }
+
+    cartItems.innerHTML = carrinho.map(item => {
+        const total = calcularTotalItem(item);
+        const pecas = item.grades * item.pecasPorGrade;
+
+        const imagem = item.imagem
+            ? `<img src="${item.imagem}"
+                    class="cart-item-img"
+                    alt="${item.nome}">`
+            : `<div class="cart-item-img"
+                    style="display:flex;align-items:center;justify-content:center">
+                    🎥
+               </div>`;
+
+        return `
+            <div class="cart-item">
+
+                ${imagem}
+
+                <div class="cart-item-info">
+                    <h4>${item.nome}</h4>
+
+                    <p>${item.grades} ${item.grades === 1 ? "grade" : "grades"}</p>
+
+                    <p>${pecas} peças • ${dinheiro(item.preco)} cada</p>
+
+                    <p class="cart-item-price">
+                        ${dinheiro(total)}
+                    </p>
+                </div>
+
+                <button class="cart-item-remove"
+                    onclick="removerDoCarrinho(${item.id})"
+                    aria-label="Remover produto">
+                    ×
+                </button>
+            </div>
+        `;
+    }).join("");
+
+    const total = carrinho.reduce(
+        (soma, item) => soma + calcularTotalItem(item),
+        0
+    );
+
+    document.getElementById("cart-total").textContent =
+        dinheiro(total);
 }
 
-// FUNÇÃO PARA PAUSAR TODOS OS VÍDEOS
-function pauseAllVideos() {
-    const videos = document.querySelectorAll('video');
-    videos.forEach(video => {
-        video.pause();
-        video.currentTime = 0;
-    });
+// ========================================
+// ABRIR E FECHAR CARRINHO
+// ========================================
+
+function abrirCarrinho() {
+    document.getElementById("cart-sidebar")
+        .classList.add("active");
+
+    document.getElementById("cart-overlay")
+        .classList.add("active");
+
+    document.body.style.overflow = "hidden";
 }
 
-// EVENTOS
-window.onclick = function(event) {
-    const modal = document.getElementById('modal');
-    if (event.target === modal) {
-        closeModal();
+function fecharCarrinho() {
+    document.getElementById("cart-sidebar")
+        .classList.remove("active");
+
+    document.getElementById("cart-overlay")
+        .classList.remove("active");
+
+    if (document.getElementById("modal").style.display !== "block") {
+        document.body.style.overflow = "";
     }
 }
 
-// INICIAR
+function toggleCart() {
+    const sidebar = document.getElementById("cart-sidebar");
+
+    if (sidebar.classList.contains("active")) {
+        fecharCarrinho();
+    } else {
+        abrirCarrinho();
+    }
+}
+
+// ========================================
+// FINALIZAR PELO WHATSAPP
+// ========================================
+
+function finalizarPedido() {
+    if (carrinho.length === 0) {
+        alert("Seu pedido está vazio.");
+        return;
+    }
+
+    let mensagem = "*🛍️ NOVO PEDIDO - JOKER JEANS*\n\n";
+
+    carrinho.forEach((item, index) => {
+        const pecas = item.grades * item.pecasPorGrade;
+        const total = calcularTotalItem(item);
+
+        mensagem += `*${index + 1}. ${item.nome}*\n`;
+        mensagem += `Grades: ${item.grades}\n`;
+        mensagem += `Peças por grade: ${item.pecasPorGrade}\n`;
+        mensagem += `Quantidade total: ${pecas} peças\n`;
+        mensagem += `Preço por peça: ${dinheiro(item.preco)}\n`;
+        mensagem += `Subtotal: ${dinheiro(total)}\n\n`;
+    });
+
+    const total = carrinho.reduce(
+        (soma, item) => soma + calcularTotalItem(item),
+        0
+    );
+
+    const quantidadeTotal = carrinho.reduce(
+        (soma, item) =>
+            soma + item.grades * item.pecasPorGrade,
+        0
+    );
+
+    mensagem += `*TOTAL DE PEÇAS: ${quantidadeTotal}*\n`;
+    mensagem += `*TOTAL DO PEDIDO: ${dinheiro(total)}*\n\n`;
+    mensagem += "Aguardo confirmação do pedido. Obrigado!";
+
+    const url =
+        `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(mensagem)}`;
+
+    window.location.href = url;
+}
+
+// ========================================
+// NAVEGAÇÃO
+// ========================================
+
+function irParaInicio() {
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+}
+
+function irParaCategorias() {
+    document.getElementById("categorias")
+        .scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+}
+
+// ========================================
+// EVENTOS
+// ========================================
+
+document.getElementById("modal").addEventListener("click", event => {
+    if (event.target.id === "modal") {
+        closeModal();
+    }
+});
+
+// INICIAR APLICAÇÃO
 init();

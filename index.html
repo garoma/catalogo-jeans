@@ -1,68 +1,116 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Jeans Feminino - Catálogo Online</title>
+    <meta name="theme-color" content="#ffffff">
+    <title>Joker Jeans | Atacado</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <header>
-        <h1>✨ Joker Jeans ✨</h1>
-        <p>Peças Femininas no Atacado</p>
+
+    <header class="topo">
+        <div class="marca">
+            <h1>JOKER <span>JEANS</span></h1>
+            <small>MODA FEMININA • ATACADO</small>
+        </div>
+        <a class="contato-topo" href="https://wa.me/5581991257099" aria-label="WhatsApp"> 
+            <span>WhatsApp</span>
+        </a>
     </header>
 
-    <div class="container">
-        <div class="produtos-grid" id="produtos-grid">
-            <!-- Os produtos serão inseridos aqui pelo JavaScript -->
-        </div>
-    </div>
+    <main class="container">
 
-    <!-- Modal -->  
+        <section class="boas-vindas">
+            <h2>Encontre seu próximo look</h2>
+            <p>Confira nossos modelos disponíveis no atacado.</p>
+        </section>
+
+        <div class="pesquisa">
+            <span>⌕</span>
+            <input type="search" id="pesquisa-produto"
+                   placeholder="Buscar produto...">
+        </div>
+
+        <nav class="categorias" id="categorias">
+            <button class="categoria ativa" data-categoria="Todos">Todos</button>
+            <button class="categoria" data-categoria="Calças">Calças</button>
+            <button class="categoria" data-categoria="Shorts">Shorts</button>
+            <button class="categoria" data-categoria="Saias">Saias</button>
+            <button class="categoria" data-categoria="Coletes">Coletes</button>
+        </nav>
+
+        <div class="titulo-produtos">
+            <h2>Nossos produtos</h2>
+            <span id="quantidade-produtos"></span>
+        </div>
+
+        <section class="produtos-grid" id="produtos-grid">
+        </section>
+
+        <div id="sem-produtos" class="sem-produtos" hidden>
+            Nenhum produto encontrado.
+        </div>
+
+    </main>
+
+    <!-- DETALHES DO PRODUTO -->
     <div id="modal" class="modal">
         <div class="modal-content">
             <button class="modal-close" onclick="closeModal()">×</button>
-            <div class="modal-carousel" id="modal-carousel">
-                <button class="carousel-btn prev" onclick="moveModalCarousel(-1)">‹</button>
-                <button class="carousel-btn next" onclick="moveModalCarousel(1)">›</button>
-            </div>
+            <div class="modal-carousel" id="modal-carousel"></div>
             <div class="dots" id="modal-dots"></div>
             <div class="modal-info" id="modal-info"></div>
         </div>
     </div>
 
-    <!-- Botão Carrinho -->
-    <div class="cart-float" onclick="toggleCart()">
-        <span>🛒</span>
-        <span class="cart-count" id="cart-count">0</span>
-    </div>
+    <!-- CARRINHO -->
+    <div class="cart-overlay" id="cart-overlay" onclick="toggleCart()"></div>
 
-    <!-- Carrinho Lateral -->
-    <div class="cart-sidebar" id="cart-sidebar">
+    <aside class="cart-sidebar" id="cart-sidebar">
         <div class="cart-header">
-            <h3>Meu Carrinho</h3>
+            <div>
+                <h3>Meu pedido</h3>
+                <small>Confira seus produtos</small>
+            </div>
             <button class="cart-close" onclick="toggleCart()">×</button>
         </div>
+
         <div class="cart-items" id="cart-items">
-            <p class="cart-empty">Seu carrinho está vazio</p>
+            <p class="cart-empty">Seu pedido está vazio.</p>
         </div>
+
         <div class="cart-footer">
             <div class="cart-total">
-                <span>Total:</span>
-                <span id="cart-total">R$ 0,00</span>
+                <span>Total do pedido</span>
+                <strong id="cart-total">R$ 0,00</strong>
             </div>
-            <button class="btn-finalizar" onclick="finalizarPedido()">Finalizar Pedido</button>
+            <button class="btn-finalizar" onclick="finalizarPedido()">
+                Finalizar pelo WhatsApp
+            </button>
         </div>
-    </div>
+    </aside>
 
-
-    <!-- Botão WhatsApp -->
-    <a
-        href="https://wa.me/5581991257099?text=Ol%C3%A1!%20Gostaria%20de%20saber%20mais%20sobre%20os%20produtos"
-        class="whatsapp-float"
-        target="_self">
-        <span>💬</span>
-    </a>
+    <!-- NAVEGAÇÃO INFERIOR -->
+    <nav class="bottom-nav">
+        <button onclick="irParaInicio()">
+            <span>⌂</span>
+            Início
+        </button>
+        <button onclick="irParaCategorias()">
+            <span>▦</span>
+            Categorias
+        </button>
+        <button onclick="toggleCart()" class="nav-pedido">
+            <span>🛍️ <b id="cart-count">0</b></span>
+            Meu pedido
+        </button>
+        <a href="https://wa.me/5581991257099">
+            <span>💬</span>
+            Contato
+        </a>
+    </nav>
 
     <script src="js/script.js"></script>
 </body>
