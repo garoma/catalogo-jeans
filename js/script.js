@@ -13,6 +13,7 @@ const produtos = [
             {tipo: "img", src: "images/produtos/produto7-3.jpeg"}
         ],
         tamanhos: "P, M, G, GG",
+        //grades: Array.from({ length: 30 }, (_, i) => `${i + 1} (4 pcs)`)
         grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
     },
     {
@@ -188,7 +189,7 @@ function renderProdutos() {
                                 muted
                                 style="width: 100%; height: 100%; object-fit: cover; flex-shrink: 0;"
                                 onloadedmetadata="this.currentTime = 0.1; this.play();"
-                            ></video>`
+                              ></video>`
                             : `<img src="${m.src}" alt="${produto.nome}" style="width: 100%; height: 100%; object-fit: cover; flex-shrink: 0;">`
                     ).join('')}
                 </div>
@@ -204,6 +205,7 @@ function renderProdutos() {
             </div>
         </div>
     `).join('');
+
     produtos.forEach((_, i) => updateDots(i));
 }
 
@@ -240,7 +242,7 @@ function openModal(index) {
     const modalCarousel = document.getElementById('modal-carousel');
     const modalInfo = document.getElementById('modal-info');
     const produto = produtos[index];
-    
+
     modalCarousel.innerHTML = `
         <button class="carousel-btn prev" onclick="moveModalCarousel(-1)">‹</button>
         <button class="carousel-btn next" onclick="moveModalCarousel(1)">›</button>
@@ -255,16 +257,17 @@ function openModal(index) {
                         playsinline
                         preload="metadata"
                         style="width: 100%; height: 100%; object-fit: contain; flex-shrink: 0; background: #000;"
-                    ></video>`
+                      ></video>`
                     : `<img src="${m.src}" alt="${produto.nome}" style="width: 100%; height: 100%; object-fit: contain; flex-shrink: 0;">`
             ).join('')}
         </div>
     `;
-    
+
     modalInfo.innerHTML = `
         <h2>${produto.nome}</h2>
         <p>${produto.descricao}</p>
         <p><b>Numeração: ${produto.tamanhos}</b></p>
+        <b/>
         <div class="preco">${produto.preco}</div>
         <div class="tamanho-select">
             <label for="tamanho-select">Escolha quantidade grades:</label>
@@ -275,12 +278,13 @@ function openModal(index) {
         </div>
         <button class="btn-ver-mais" onclick="adicionarAoCarrinho()">Adicionar ao Carrinho</button>
     `;
-    
+
     updateModalDots();
     modalPosition = 0;
     modal.style.display = 'block';
     document.body.style.overflow = 'hidden';
     
+    // Pausar todos os vídeos quando abrir o modal
     pauseAllVideos();
 }
 
@@ -321,42 +325,21 @@ function toggleCart() {
     sidebar.classList.toggle('active');
 }
 
-// ✅ CALCULA E GUARDA VALORES NO MOMENTO DA ADIÇÃO
-function getQuantidadeNumeracoes(tamanhosTexto) {
-    return tamanhosTexto
-        .split(',')
-        .map(item => item.trim())
-        .filter(Boolean)
-        .length;
-}
-
-function parsePreco(preco) {
-    return Number(
-        (preco || '')
-            .toString()
-            .replace('R$', '')
-            .replace(/\./g, '')
-            .replace(',', '.')
-    ) || 0;
-}
-
 function adicionarAoCarrinho() {
     const tamanhoSelect = document.getElementById('tamanho-select');
     const tamanho = tamanhoSelect.value;
-    
+
     if (!tamanho) {
         alert('Por favor, selecione uma grade!');
         return;
     }
-    
+
     const produto = produtos[currentProduct];
     
-    // ✅ PEGA VALORES AGORA e GUarda
-    const qtdeGrade = parseInt(tamanho) || 0;
-    const quantidadeNumeracoes = getQuantidadeNumeracoes(produto.tamanhos);
-    
+    // Se o produto tem vídeo, usa a primeira imagem se houver, senão cria um placeholder
     let imagemCarrinho = produto.midias.find(m => m.tipo === 'img')?.src;
     if (!imagemCarrinho) {
+        // Se só tem vídeo, usa um ícone de vídeo ou a primeira mídia
         imagemCarrinho = produto.midias[0].src;
     }
     
@@ -366,12 +349,10 @@ function adicionarAoCarrinho() {
         nome: produto.nome,
         preco: produto.preco,
         tamanho: tamanho,
-        qtdeGrade: qtdeGrade,              // ✅ GUARDADO!
-        quantidadeNumeracoes: quantidadeNumeracoes, // ✅ GUARDADO!
         imagem: imagemCarrinho,
         temVideo: produto.midias[0].tipo === 'video'
     };
-    
+
     carrinho.push(item);
     atualizarCarrinho();
     closeModal();
@@ -389,25 +370,58 @@ function removerDoCarrinho(id) {
     atualizarCarrinho();
 }
 
-// ✅ USA VALORES JÁ GUARDADOS EM CADA ITEM — NÃO BUSCA MAIS DO DOM
 function atualizarCarrinho() {
     const cartCount = document.getElementById('cart-count');
     const cartItems = document.getElementById('cart-items');
     const cartTotal = document.getElementById('cart-total');
-    
+
     cartCount.textContent = carrinho.length;
-    
+
     if (carrinho.length === 0) {
         cartItems.innerHTML = '<p class="cart-empty">Seu carrinho está vazio</p>';
         cartTotal.textContent = 'R$ 0,00';
         return;
     }
-    
+
+    const numeracao = document.querySelector("#modal-info > p:nth-child(3) > b");
+
+    // Remove as tags HTML
+    const semHtml = numeracao.textContent.replace(/<[^>]*>/g, '');
+
+    // Captura o texto após "Numeração:"
+    let quantidadeNumeracoes = 1;
+    const match = semHtml.match(/Numeração:\s*(.*)/);
+
+    if (match) {
+        quantidadeNumeracoes = match[1]
+            .split(',')
+            .map(item => item.trim())
+            .filter(Boolean)
+            .length;
+    }
+
+    console.log("Quantidade:", quantidadeNumeracoes);
+
     cartItems.innerHTML = carrinho.map(item => {
-        const precoUnitario = parsePreco(item.preco);
-        // ✅ USA VALORES SALVOS NO ITEM — NÃO MUDA MAIS!
-        const totalItem = item.qtdeGrade * item.quantidadeNumeracoes * precoUnitario;
-        
+
+        // EX: "2 (6 pcs)"
+        const gradeStr = item.tamanho || '';
+
+        const grades = parseInt(gradeStr) || 0;
+        const pcsMatch = gradeStr.match(/\((\d+)/);
+        const pcs = pcsMatch ? parseInt(pcsMatch[1]) : 0;
+
+        // EX: "R$ 28,00"
+        const precoUnitario = Number(
+            item.preco
+                .toString()
+                .replace('R$', '')
+                .replace('.', '')
+                .replace(',', '.')
+        ) || 0;
+
+        const totalItem = grades * quantidadeNumeracoes * precoUnitario;
+
         return `
             <div class="cart-item">
                 ${item.temVideo 
@@ -417,51 +431,85 @@ function atualizarCarrinho() {
                 <div class="cart-item-info">
                     <h4>${item.nome}</h4>
                     <p>Grades: ${item.tamanho}</p>
-                    <p class="cart-item-price">R$ ${totalItem.toFixed(2).replace('.', ',')}</p>
+                    <p class="cart-item-price">R$ ${totalItem.toFixed(2)}</p>
                 </div>
                 <button class="cart-item-remove" onclick="removerDoCarrinho(${item.id})">×</button>
             </div>
         `;
     }).join('');
     
-    const total = carrinho.reduce((soma, item) => {
-        const precoUnitario = parsePreco(item.preco);
-        return soma + (item.qtdeGrade * item.quantidadeNumeracoes * precoUnitario);
+
+    const total = carrinho.reduce((sum, item) => {
+
+        // "2 (6 pcs)"
+        const gradeStr = item.tamanho || '';
+
+        const grades = parseInt(gradeStr) || 0;
+        const pcsMatch = gradeStr.match(/\((\d+)/);
+        const pcs = pcsMatch ? parseInt(pcsMatch[1]) : 0;
+
+        // "R$ 28,00"
+        const precoUnitario = Number(
+            item.preco
+                .toString()
+                .replace('R$', '')
+                .replace('.', '')
+                .replace(',', '.')
+        ) || 0;
+
+        const totalItem = grades * pcs * precoUnitario;
+
+        return sum + totalItem;
     }, 0);
-    
+
     cartTotal.textContent = `R$ ${total.toFixed(2).replace('.', ',')}`;
 }
 
-// ✅ TAMBÉM CORRIGIDO — USA VALORES GUARDADOS
 function finalizarPedido() {
     if (carrinho.length === 0) {
         alert('Seu carrinho está vazio!');
         return;
     }
-    
+
     let mensagem = '*🛍️ Novo Pedido - Jeans Feminino*\n\n';
-    
+
+    function calcularTotalItem(item) {
+        const gradeStr = item.tamanho || '';
+
+        const grades = parseInt(gradeStr) || 0;
+        const pcs = parseInt(gradeStr.match(/\((\d+)/)?.[1]) || 0;
+
+        const precoUnitario = Number(
+            item.preco
+                .toString()
+                .replace('R$', '')
+                .replace('.', '')
+                .replace(',', '.')
+        ) || 0;
+
+        return grades * pcs * precoUnitario;
+    }
+
     carrinho.forEach((item, index) => {
-        const precoUnitario = parsePreco(item.preco);
-        const totalItem = item.qtdeGrade * item.quantidadeNumeracoes * precoUnitario;
-        
+        const totalItem = calcularTotalItem(item);
+
         mensagem += `*${index + 1}. ${item.nome}*\n`;
         mensagem += `   Grades: ${item.tamanho}\n`;
-        mensagem += `   Numerações: ${item.quantidadeNumeracoes}\n`;
         mensagem += `   Valor: R$ ${totalItem.toFixed(2).replace('.', ',')}\n\n`;
     });
-    
-    const total = carrinho.reduce((soma, item) => {
-        const precoUnitario = parsePreco(item.preco);
-        return soma + (item.qtdeGrade * item.quantidadeNumeracoes * precoUnitario);
-    }, 0);
-    
+
+    const total = carrinho.reduce(
+        (sum, item) => sum + calcularTotalItem(item),
+        0
+    );
+
     mensagem += `*TOTAL: R$ ${total.toFixed(2).replace('.', ',')}*\n\n`;
-    
+
     const url = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(mensagem)}`;
     window.open(url, '_blank');
 }
 
+// FUNÇÃO PARA PAUSAR TODOS OS VÍDEOS
 function pauseAllVideos() {
     const videos = document.querySelectorAll('video');
     videos.forEach(video => {
@@ -470,6 +518,7 @@ function pauseAllVideos() {
     });
 }
 
+// EVENTOS
 window.onclick = function(event) {
     const modal = document.getElementById('modal');
     if (event.target === modal) {
@@ -477,4 +526,5 @@ window.onclick = function(event) {
     }
 }
 
+// INICIAR
 init();
