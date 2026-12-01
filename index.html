@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -9,19 +8,15 @@
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-
     <header class="topo">
         <div class="marca">
             <h1>JOKER <span>JEANS</span></h1>
             <small>MODA FEMININA • ATACADO</small>
         </div>
-        <a class="contato-topo" href="https://wa.me/5581991257099" aria-label="WhatsApp"> 
-            <span>WhatsApp</span>
-        </a>
+        <a class="contato-topo" href="https://wa.me/5581991257099" aria-label="WhatsApp"><span>WhatsApp</span></a>
     </header>
 
     <main class="container">
-
         <section class="boas-vindas">
             <h2>Encontre seu próximo look</h2>
             <p>Confira nossos modelos disponíveis no atacado.</p>
@@ -29,8 +24,7 @@
 
         <div class="pesquisa">
             <span>⌕</span>
-            <input type="search" id="pesquisa-produto"
-                   placeholder="Buscar produto...">
+            <input type="search" id="pesquisa-produto" placeholder="Buscar produto...">
         </div>
 
         <nav class="categorias" id="categorias">
@@ -46,13 +40,8 @@
             <span id="quantidade-produtos"></span>
         </div>
 
-        <section class="produtos-grid" id="produtos-grid">
-        </section>
-
-        <div id="sem-produtos" class="sem-produtos" hidden>
-            Nenhum produto encontrado.
-        </div>
-
+        <section class="produtos-grid" id="produtos-grid"></section>
+        <div id="sem-produtos" class="sem-produtos" hidden>Nenhum produto encontrado.</div>
     </main>
 
     <!-- DETALHES DO PRODUTO -->
@@ -67,49 +56,75 @@
 
     <!-- CARRINHO -->
     <div class="cart-overlay" id="cart-overlay" onclick="toggleCart()"></div>
-
     <aside class="cart-sidebar" id="cart-sidebar">
         <div class="cart-header">
-            <div>
-                <h3>Meu pedido</h3>
-                <small>Confira seus produtos</small>
-            </div>
+            <div><h3>Meu pedido</h3><small>Confira seus produtos</small></div>
             <button class="cart-close" onclick="toggleCart()">×</button>
         </div>
-
-        <div class="cart-items" id="cart-items">
-            <p class="cart-empty">Seu pedido está vazio.</p>
-        </div>
-
+        <div class="cart-items" id="cart-items"><p class="cart-empty">Seu pedido está vazio.</p></div>
         <div class="cart-footer">
-            <div class="cart-total">
-                <span>Total do pedido</span>
-                <strong id="cart-total">R$ 0,00</strong>
-            </div>
-            <button class="btn-finalizar" onclick="finalizarPedido()">
-                Finalizar pelo WhatsApp
-            </button>
+            <div class="cart-total"><span>Total do pedido</span><strong id="cart-total">R$ 0,00</strong></div>
+            <button class="btn-finalizar" onclick="finalizarPedido()">Finalizar pelo WhatsApp</button>
         </div>
     </aside>
 
+    <!-- PAINEL LOCAL DE ANÁLISE -->
+    <div class="painel-analise" id="painel-analise">
+        <div class="analise-cabecalho">
+            <div>
+                <span class="analise-etiqueta">JOKER JEANS</span>
+                <h2>Análise de vendas</h2>
+                <p>Consultas sobre os pedidos deste dispositivo.</p>
+            </div>
+            <button class="analise-fechar" onclick="fecharAnalise()" aria-label="Fechar">×</button>
+        </div>
+
+        <div class="analise-conteudo">
+            <section class="filtros-periodo">
+                <h3>Período da análise</h3>
+                <div class="filtros-campos">
+                    <label>De <input type="date" id="filtro-inicio"></label>
+                    <label>Até <input type="date" id="filtro-fim"></label>
+                </div>
+                <p>Todos os pedidos finalizados entram automaticamente nas análises.</p>
+            </section>
+
+            <section class="perguntas-analise">
+                <h3>Perguntas disponíveis</h3>
+                <button onclick="executarAnalise('menos')"><span>1</span> Qual produto vende menos?</button>
+                <button onclick="executarAnalise('mais')"><span>2</span> Qual produto vende mais?</button>
+                <button onclick="executarAnalise('mais-periodo')"><span>3</span> Qual produto vende mais neste período?</button>
+                <button onclick="executarAnalise('menos-periodo')"><span>4</span> Qual produto vende menos neste período?</button>
+                <button onclick="executarAnalise('estoque')"><span>5</span> Em qual produto devo investir mais estoque?</button>
+            </section>
+
+            <section class="resultado-analise-area">
+                <h3>Resultado</h3>
+                <div id="resultado-analise" class="resultado-analise">
+                    <p class="analise-instrucao">Escolha uma pergunta para consultar os pedidos finalizados.</p>
+                </div>
+            </section>
+
+            <section class="pedidos-local">
+                <div class="pedidos-local-titulo">
+                    <div><h3>Pedidos registrados</h3><small id="total-pedidos-local">0 pedidos</small></div>
+                    <button class="btn-exportar" onclick="exportarPedidos()">Exportar backup</button>
+                </div>
+                <label class="importar-backup">Importar backup JSON
+                    <input type="file" accept=".json,application/json" onchange="importarPedidos(event)">
+                </label>
+                <div id="lista-pedidos"></div>
+            </section>
+        </div>
+    </div>
+
     <!-- NAVEGAÇÃO INFERIOR -->
     <nav class="bottom-nav">
-        <button onclick="irParaInicio()">
-            <span>⌂</span>
-            Início
-        </button>
-        <button onclick="irParaCategorias()">
-            <span>▦</span>
-            Categorias
-        </button>
-        <button onclick="toggleCart()" class="nav-pedido">
-            <span>🛍️ <b id="cart-count">0</b></span>
-            Meu pedido
-        </button>
-        <a href="https://wa.me/5581991257099">
-            <span>💬</span>
-            Contato
-        </a>
+        <button onclick="irParaInicio()"><span>⌂</span>Início</button>
+        <button onclick="irParaCategorias()"><span>▦</span>Categorias</button>
+        <button onclick="toggleCart()" class="nav-pedido"><span>🛍️ <b id="cart-count">0</b></span>Meu pedido</button>
+        <button onclick="abrirAnalise()" class="nav-analise"><span>▤</span>Análises</button>
+        <a href="https://wa.me/5581991257099"><span>💬</span>Contato</a>
     </nav>
 
     <script src="js/script.js"></script>

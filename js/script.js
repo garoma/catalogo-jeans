@@ -1,7 +1,7 @@
-// CONFIGURAÇÃO - Altere aqui suas informações
-const WHATSAPP_NUMERO = '5581991257099'; // Coloque seu número aqui
+// CONFIGURAÇÃO
+const WHATSAPP_NUMERO = '5581991257099';
 
-// PRODUTOS - Adicione seus produtos aqui
+// PRODUTOS
 const produtos = [
     {
         nome: "Colete de Manga – Azul Claro",
@@ -13,7 +13,6 @@ const produtos = [
             {tipo: "img", src: "images/produtos/produto7-3.jpeg"}
         ],
         tamanhos: "P, M, G, GG",
-        //grades: Array.from({ length: 30 }, (_, i) => `${i + 1} (4 pcs)`)
         grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
     },
     {
@@ -29,7 +28,7 @@ const produtos = [
         grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
     },
     {
-        nome: "Calça Jeans Mon  – Azul Claro",
+        nome: "Calça Jeans Mon – Azul Claro",
         descricao: "Calça jeans moderna com cintura alta que valoriza a silhueta e proporciona um caimento elegante. Confeccionada em jeans azul escuro, é versátil e fácil de combinar, perfeita para looks casuais ou mais sofisticados com muito conforto e estilo. 👖✨",
         preco: "R$ 35,00",
         midias: [
@@ -102,9 +101,7 @@ const produtos = [
         nome: "Calça Jeans Pantalona de Elástico Azul Claro",
         descricao: "Calça jeans feminina wide leg com modelagem moderna e caimento impecável. Possui cintura média/alta que valoriza a silhueta e pernas amplas que garantem conforto e estilo. Confeccionada em jeans de alta qualidade, ideal para compor looks casuais ou fashionistas.",
         preco: "R$ 30,00",
-        midias: [
-            {tipo: "video", src: "images/videos/produto1.mp4"}
-        ],
+        midias: [{tipo: "video", src: "images/videos/produto1.mp4"}],
         tamanhos: "36, 38, 40, 42, 44, 46",
         grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
     },
@@ -112,9 +109,7 @@ const produtos = [
         nome: "Calça Jeans Wide Leg Azul Claro (Costas)",
         descricao: "Calça jeans wide leg com excelente caimento traseiro, valorizando o quadril e garantindo ajuste perfeito. Modelagem moderna com acabamento de qualidade, ideal para quem busca estilo aliado ao conforto.",
         preco: "R$ 35,00",
-        midias: [
-            {tipo: "video", src: "images/videos/produto2.mp4"}
-        ],
+        midias: [{tipo: "video", src: "images/videos/produto2.mp4"}],
         tamanhos: "36, 38, 40, 42, 44, 46",
         grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
     },
@@ -122,9 +117,7 @@ const produtos = [
         nome: "Calça Jeans Wide Leg Azul Médio",
         descricao: "Calça jeans feminina wide leg em tom azul médio clássico. Possui cintura média/alta e modelagem elegante, perfeita para composições sofisticadas ou casuais. Ideal para uso diário ou ocasiões especiais.",
         preco: "R$ 35,00",
-        midias: [
-            {tipo: "video", src: "images/videos/produto3.mp4"}
-        ],
+        midias: [{tipo: "video", src: "images/videos/produto3.mp4"}],
         tamanhos: "36, 38, 40, 42, 44, 46",
         grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
     },
@@ -132,9 +125,7 @@ const produtos = [
         nome: "Short Meia Cocha Feminino",
         descricao: "Short jeans feminino com modelagem justa e confortável, ideal para looks modernos e sensuais. Confeccionado em jeans de qualidade, valoriza as curvas sem perder o conforto.",
         preco: "R$ 22,00",
-        midias: [
-            {tipo: "video", src: "images/videos/produto4.mp4"}
-        ],
+        midias: [{tipo: "video", src: "images/videos/produto4.mp4"}],
         tamanhos: "36, 38, 40, 42, 44, 46",
         grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
     },
@@ -142,9 +133,7 @@ const produtos = [
         nome: "Calça Jeans Flare Azul Médio",
         descricao: "Calça jeans feminina flare, com modelagem que alonga a silhueta e proporciona um visual elegante. Possui cintura média/alta e acabamento impecável, ideal para quem busca sofisticação no dia a dia.",
         preco: "R$ 28,00",
-        midias: [
-            {tipo: "video", src: "images/videos/produto5.mp4"}
-        ],
+        midias: [{tipo: "video", src: "images/videos/produto5.mp4"}],
         tamanhos: "36, 38, 40, 42, 44, 46",
         grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
     },
@@ -152,76 +141,83 @@ const produtos = [
         nome: "Calça Jeans Flare Azul Claro",
         descricao: "Calça jeans flare feminina com caimento perfeito e visual moderno. A modelagem proporciona elegância e conforto, sendo ideal para compor looks fashion e versáteis.",
         preco: "R$ 28,00",
-        midias: [
-            {tipo: "video", src: "images/videos/produto6.mp4"}
-        ],
+        midias: [{tipo: "video", src: "images/videos/produto6.mp4"}],
         tamanhos: "36, 38, 40, 42, 44, 46",
         grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
-    },
+    }
 ];
-
-
-// ========================================
-// JOKER JEANS - NOVA EXPERIÊNCIA DE COMPRA
-// ========================================
 
 let carrinho = [];
 let currentProduct = null;
 let modalPosition = 0;
 let categoriaAtual = "Todos";
 
-const dinheiro = valor =>
-    valor.toLocaleString("pt-BR", {
-        style: "currency",
-        currency: "BRL"
-    });
+const CHAVE_PEDIDOS = "joker_pedidos_v1";
+
+const dinheiro = valor => Number(valor || 0).toLocaleString("pt-BR", {
+    style: "currency",
+    currency: "BRL"
+});
 
 function precoNumerico(preco) {
-    return Number(
-        String(preco)
-            .replace("R$", "")
-            .replace(/\s/g, "")
-            .replace(/\./g, "")
-            .replace(",", ".")
-    ) || 0;
+    return Number(String(preco).replace("R$", "").replace(/\s/g, "")
+        .replace(/\./g, "").replace(",", ".")) || 0;
 }
 
-// Quantidade de peças em cada grade
 function pecasPorGrade(produto) {
-    return produto.tamanhos
-        .split(",")
-        .map(t => t.trim())
-        .filter(Boolean).length;
+    return produto.tamanhos.split(",").map(t => t.trim()).filter(Boolean).length;
 }
 
 function categoriaProduto(produto) {
     const nome = produto.nome.toLowerCase();
-
     if (nome.includes("colete")) return "Coletes";
     if (nome.includes("saia")) return "Saias";
     if (nome.includes("short")) return "Shorts";
-
     return "Calças";
 }
 
-// ========================================
-// INICIALIZAÇÃO
-// ========================================
+function obterPedidos() {
+    try {
+        const pedidos = JSON.parse(localStorage.getItem(CHAVE_PEDIDOS) || "[]");
+        // Compatibilidade: pedidos antigos também passam a contar como vendas concluídas.
+        let precisaAtualizar = false;
+        pedidos.forEach(pedido => {
+            if (Object.prototype.hasOwnProperty.call(pedido, "status")) {
+                delete pedido.status;
+                precisaAtualizar = true;
+            }
+        });
+        if (precisaAtualizar) {
+            localStorage.setItem(CHAVE_PEDIDOS, JSON.stringify(pedidos));
+        }
+        return pedidos;
+    } catch (erro) {
+        console.error("Não foi possível ler os pedidos salvos.", erro);
+        return [];
+    }
+}
+
+function salvarPedidos(pedidos) {
+    try {
+        localStorage.setItem(CHAVE_PEDIDOS, JSON.stringify(pedidos));
+        return true;
+    } catch (erro) {
+        alert("Não foi possível salvar o pedido. O armazenamento do navegador pode estar cheio.");
+        console.error(erro);
+        return false;
+    }
+}
 
 function init() {
     renderProdutos();
     atualizarCarrinho();
 
-    document.getElementById("pesquisa-produto")
-        .addEventListener("input", renderProdutos);
+    document.getElementById("pesquisa-produto").addEventListener("input", renderProdutos);
 
     document.querySelectorAll(".categoria").forEach(botao => {
         botao.addEventListener("click", () => {
             categoriaAtual = botao.dataset.categoria;
-
-            document.querySelectorAll(".categoria")
-                .forEach(b => b.classList.remove("ativa"));
-
+            document.querySelectorAll(".categoria").forEach(b => b.classList.remove("ativa"));
             botao.classList.add("ativa");
             renderProdutos();
         });
@@ -231,270 +227,151 @@ function init() {
         if (event.key === "Escape") {
             closeModal();
             fecharCarrinho();
+            fecharAnalise();
         }
     });
-}
 
-// ========================================
-// LISTAGEM DOS PRODUTOS
-// ========================================
+    document.getElementById("modal").addEventListener("click", event => {
+        if (event.target.id === "modal") closeModal();
+    });
+
+    document.getElementById("filtro-inicio").value = "";
+    document.getElementById("filtro-fim").value = "";
+    atualizarListaPedidos();
+}
 
 function renderProdutos() {
     const grid = document.getElementById("produtos-grid");
-    const pesquisa = document.getElementById("pesquisa-produto")
-        .value.toLowerCase().trim();
+    const pesquisa = document.getElementById("pesquisa-produto").value.toLowerCase().trim();
 
-    const filtrados = produtos
-        .map((produto, index) => ({ produto, index }))
+    const filtrados = produtos.map((produto, index) => ({ produto, index }))
         .filter(({ produto }) => {
-            const correspondeCategoria =
-                categoriaAtual === "Todos" ||
-                categoriaProduto(produto) === categoriaAtual;
-
-            const correspondePesquisa =
-                produto.nome.toLowerCase().includes(pesquisa);
-
-            return correspondeCategoria && correspondePesquisa;
+            const categoriaOk = categoriaAtual === "Todos" || categoriaProduto(produto) === categoriaAtual;
+            return categoriaOk && produto.nome.toLowerCase().includes(pesquisa);
         });
 
-    document.getElementById("quantidade-produtos").textContent =
-        `${filtrados.length} modelos`;
-
-    document.getElementById("sem-produtos").hidden =
-        filtrados.length > 0;
+    document.getElementById("quantidade-produtos").textContent = `${filtrados.length} modelos`;
+    document.getElementById("sem-produtos").hidden = filtrados.length > 0;
 
     grid.innerHTML = filtrados.map(({ produto, index }) => {
         const primeiraMidia = produto.midias[0];
-
-        const imagem = primeiraMidia.tipo === "img"
-            ? `<img src="${primeiraMidia.src}"
-                    alt="${produto.nome}"
-                    loading="lazy">`
-            : `<video src="${primeiraMidia.src}"
-                     muted
-                     playsinline
-                     preload="metadata"></video>
-               <span class="selo-video">▶ Vídeo</span>`;
+        const midia = primeiraMidia.tipo === "img"
+            ? `<img src="${primeiraMidia.src}" alt="${produto.nome}" loading="lazy">`
+            : `<video src="${primeiraMidia.src}" muted playsinline preload="metadata"></video><span class="selo-video">▶ Vídeo</span>`;
 
         return `
-            <article class="produto-card"
-                onclick="openModal(${index})">
-
-                <div class="produto-imagem">
-                    ${imagem}
-                </div>
-
+            <article class="produto-card" onclick="openModal(${index})">
+                <div class="produto-imagem">${midia}</div>
                 <div class="produto-info">
                     <h3>${produto.nome}</h3>
-
-                    <div class="preco">
-                        ${produto.preco}
-                        <small>/ peça</small>
-                    </div>
-
-                    <button class="btn-ver-mais"
-                        onclick="event.stopPropagation(); openModal(${index})">
-                        Ver produto
-                    </button>
+                    <div class="preco">${produto.preco}<small>/ peça</small></div>
+                    <button class="btn-ver-mais" onclick="event.stopPropagation(); openModal(${index})">Ver produto</button>
                 </div>
-            </article>
-        `;
+            </article>`;
     }).join("");
 }
-
-// ========================================
-// DETALHES DO PRODUTO
-// ========================================
 
 function openModal(index) {
     currentProduct = index;
     modalPosition = 0;
-
     const produto = produtos[index];
 
-    const modal = document.getElementById("modal");
-    const carousel = document.getElementById("modal-carousel");
-    const info = document.getElementById("modal-info");
-
-    carousel.innerHTML = `
-        <button class="carousel-btn prev"
-            onclick="moveModalCarousel(-1)">‹</button>
-
-        <button class="carousel-btn next"
-            onclick="moveModalCarousel(1)">›</button>
-
+    document.getElementById("modal-carousel").innerHTML = `
+        <button class="carousel-btn prev" onclick="moveModalCarousel(-1)">‹</button>
+        <button class="carousel-btn next" onclick="moveModalCarousel(1)">›</button>
         <div class="carousel-images" id="modal-images">
-            ${produto.midias.map(midia => {
-                if (midia.tipo === "video") {
-                    return `
-                        <video src="${midia.src}"
-                            controls
-                            controlsList="nodownload"
-                            playsinline
-                            preload="metadata"></video>
-                    `;
-                }
-
-                return `
-                    <img src="${midia.src}"
-                        alt="${produto.nome}">
-                `;
-            }).join("")}
-        </div>
-    `;
+            ${produto.midias.map(midia => midia.tipo === "video"
+                ? `<video src="${midia.src}" controls controlsList="nodownload" playsinline preload="metadata"></video>`
+                : `<img src="${midia.src}" alt="${produto.nome}">`).join("")}
+        </div>`;
 
     const quantidade = pecasPorGrade(produto);
-
-    info.innerHTML = `
+    document.getElementById("modal-info").innerHTML = `
         <h2>${produto.nome}</h2>
-
         <p>${produto.descricao}</p>
-
-        <div class="info-grade">
-            <strong>Numeração:</strong> ${produto.tamanhos}
-            <br>
-            <strong>Grade:</strong> ${quantidade} peças
-        </div>
-
-        <div class="preco">
-            ${produto.preco}
-            <small>/ peça</small>
-        </div>
-
+        <div class="info-grade"><strong>Numeração:</strong> ${produto.tamanhos}<br><strong>Grade:</strong> ${quantidade} peças</div>
+        <div class="preco">${produto.preco}<small>/ peça</small></div>
         <div class="tamanho-select">
-            <label for="tamanho-select">
-                Quantidade de grades
-            </label>
-
+            <label for="tamanho-select">Quantidade de grades</label>
             <select id="tamanho-select">
                 <option value="">Selecione a quantidade</option>
-                ${produto.grades.map(grade => `
-                    <option value="${parseInt(grade, 10)}">
-                        ${grade} ${parseInt(grade, 10) === 1 ? "grade" : "grades"}
-                    </option>
-                `).join("")}
+                ${produto.grades.map(grade => `<option value="${parseInt(grade, 10)}">${grade} ${parseInt(grade, 10) === 1 ? "grade" : "grades"}</option>`).join("")}
             </select>
         </div>
-
-        <button class="btn-adicionar"
-            onclick="adicionarAoCarrinho()">
-            Adicionar ao pedido
-        </button>
-    `;
+        <button class="btn-adicionar" onclick="adicionarAoCarrinho()">Adicionar ao pedido</button>`;
 
     atualizarModalDots();
-
-    modal.style.display = "block";
+    document.getElementById("modal").style.display = "block";
     document.body.style.overflow = "hidden";
-
     pauseAllVideos();
 }
 
 function closeModal() {
     const modal = document.getElementById("modal");
-
     if (modal.style.display !== "block") return;
-
     pauseAllVideos();
     modal.style.display = "none";
-    document.body.style.overflow = "";
+    if (!document.getElementById("cart-sidebar").classList.contains("active")) {
+        document.body.style.overflow = "";
+    }
 }
 
 function moveModalCarousel(direction) {
     const total = produtos[currentProduct].midias.length;
-
     if (total <= 1) return;
-
     pauseAllVideos();
-
-    modalPosition =
-        (modalPosition + direction + total) % total;
-
-    document.getElementById("modal-images").style.transform =
-        `translateX(-${modalPosition * 100}%)`;
-
+    modalPosition = (modalPosition + direction + total) % total;
+    document.getElementById("modal-images").style.transform = `translateX(-${modalPosition * 100}%)`;
     atualizarModalDots();
 }
 
 function atualizarModalDots() {
-    const container = document.getElementById("modal-dots");
     const midias = produtos[currentProduct].midias;
-
-    container.innerHTML = midias.map((_, index) => `
-        <span class="dot ${index === modalPosition ? "active" : ""}"
-            onclick="selecionarMidia(${index})">
-        </span>
-    `).join("");
-
-    const botoes = document.querySelectorAll(
-        "#modal-carousel .carousel-btn"
-    );
-
-    botoes.forEach(botao => {
+    document.getElementById("modal-dots").innerHTML = midias.map((_, index) =>
+        `<span class="dot ${index === modalPosition ? "active" : ""}" onclick="selecionarMidia(${index})"></span>`
+    ).join("");
+    document.querySelectorAll("#modal-carousel .carousel-btn").forEach(botao => {
         botao.style.display = midias.length > 1 ? "flex" : "none";
     });
 }
 
 function selecionarMidia(index) {
     pauseAllVideos();
-
     modalPosition = index;
-
-    document.getElementById("modal-images").style.transform =
-        `translateX(-${index * 100}%)`;
-
+    document.getElementById("modal-images").style.transform = `translateX(-${index * 100}%)`;
     atualizarModalDots();
 }
 
 function pauseAllVideos() {
-    document.querySelectorAll("video").forEach(video => {
-        video.pause();
-    });
+    document.querySelectorAll("video").forEach(video => video.pause());
 }
 
-// ========================================
-// ADICIONAR AO CARRINHO
-// ========================================
-
 function adicionarAoCarrinho() {
-    const select = document.getElementById("tamanho-select");
-    const grades = Number(select.value);
-
+    const grades = Number(document.getElementById("tamanho-select").value);
     if (!grades) {
         alert("Selecione a quantidade de grades.");
         return;
     }
 
     const produto = produtos[currentProduct];
-    const quantidadePecas = pecasPorGrade(produto);
-
-    const item = {
+    carrinho.push({
         id: Date.now() + Math.random(),
         produtoId: currentProduct,
         nome: produto.nome,
         preco: precoNumerico(produto.preco),
-        grades: grades,
-        pecasPorGrade: quantidadePecas,
-        imagem: produto.midias.find(m => m.tipo === "img")?.src || "",
-        temVideo: produto.midias[0].tipo === "video"
-    };
-
-    carrinho.push(item);
+        grades,
+        pecasPorGrade: pecasPorGrade(produto),
+        tamanhos: produto.tamanhos,
+        imagem: produto.midias.find(m => m.tipo === "img")?.src || ""
+    });
 
     atualizarCarrinho();
     closeModal();
-
     abrirCarrinho();
 }
 
-// ========================================
-// CARRINHO
-// ========================================
-
 function calcularTotalItem(item) {
-    return item.grades *
-        item.pecasPorGrade *
-        item.preco;
+    return item.grades * item.pecasPorGrade * item.preco;
 }
 
 function removerDoCarrinho(id) {
@@ -504,187 +381,316 @@ function removerDoCarrinho(id) {
 
 function atualizarCarrinho() {
     const cartItems = document.getElementById("cart-items");
-
-    const quantidadeGrades = carrinho.reduce(
-        (total, item) => total + item.grades,
-        0
-    );
-
-    document.getElementById("cart-count").textContent =
-        quantidadeGrades;
+    const quantidadeGrades = carrinho.reduce((total, item) => total + item.grades, 0);
+    document.getElementById("cart-count").textContent = quantidadeGrades;
 
     if (carrinho.length === 0) {
-        cartItems.innerHTML = `
-            <p class="cart-empty">
-                Seu pedido está vazio.
-                <br><br>
-                Escolha seus modelos para começar.
-            </p>
-        `;
-
-        document.getElementById("cart-total").textContent =
-            dinheiro(0);
-
+        cartItems.innerHTML = `<p class="cart-empty">Seu pedido está vazio.<br><br>Escolha seus modelos para começar.</p>`;
+        document.getElementById("cart-total").textContent = dinheiro(0);
         return;
     }
 
     cartItems.innerHTML = carrinho.map(item => {
         const total = calcularTotalItem(item);
         const pecas = item.grades * item.pecasPorGrade;
-
         const imagem = item.imagem
-            ? `<img src="${item.imagem}"
-                    class="cart-item-img"
-                    alt="${item.nome}">`
-            : `<div class="cart-item-img"
-                    style="display:flex;align-items:center;justify-content:center">
-                    🎥
-               </div>`;
+            ? `<img src="${item.imagem}" class="cart-item-img" alt="${item.nome}">`
+            : `<div class="cart-item-img cart-video-placeholder">🎥</div>`;
 
         return `
             <div class="cart-item">
-
                 ${imagem}
-
                 <div class="cart-item-info">
                     <h4>${item.nome}</h4>
-
                     <p>${item.grades} ${item.grades === 1 ? "grade" : "grades"}</p>
-
                     <p>${pecas} peças • ${dinheiro(item.preco)} cada</p>
-
-                    <p class="cart-item-price">
-                        ${dinheiro(total)}
-                    </p>
+                    <p class="cart-item-price">${dinheiro(total)}</p>
                 </div>
-
-                <button class="cart-item-remove"
-                    onclick="removerDoCarrinho(${item.id})"
-                    aria-label="Remover produto">
-                    ×
-                </button>
-            </div>
-        `;
+                <button class="cart-item-remove" onclick="removerDoCarrinho(${item.id})" aria-label="Remover produto">×</button>
+            </div>`;
     }).join("");
 
-    const total = carrinho.reduce(
-        (soma, item) => soma + calcularTotalItem(item),
-        0
-    );
-
     document.getElementById("cart-total").textContent =
-        dinheiro(total);
+        dinheiro(carrinho.reduce((soma, item) => soma + calcularTotalItem(item), 0));
 }
 
-// ========================================
-// ABRIR E FECHAR CARRINHO
-// ========================================
-
 function abrirCarrinho() {
-    document.getElementById("cart-sidebar")
-        .classList.add("active");
-
-    document.getElementById("cart-overlay")
-        .classList.add("active");
-
+    document.getElementById("cart-sidebar").classList.add("active");
+    document.getElementById("cart-overlay").classList.add("active");
     document.body.style.overflow = "hidden";
 }
 
 function fecharCarrinho() {
-    document.getElementById("cart-sidebar")
-        .classList.remove("active");
-
-    document.getElementById("cart-overlay")
-        .classList.remove("active");
-
-    if (document.getElementById("modal").style.display !== "block") {
+    document.getElementById("cart-sidebar").classList.remove("active");
+    document.getElementById("cart-overlay").classList.remove("active");
+    if (document.getElementById("modal").style.display !== "block" &&
+        !document.getElementById("painel-analise").classList.contains("active")) {
         document.body.style.overflow = "";
     }
 }
 
 function toggleCart() {
     const sidebar = document.getElementById("cart-sidebar");
-
-    if (sidebar.classList.contains("active")) {
-        fecharCarrinho();
-    } else {
-        abrirCarrinho();
-    }
+    sidebar.classList.contains("active") ? fecharCarrinho() : abrirCarrinho();
 }
 
-// ========================================
-// FINALIZAR PELO WHATSAPP
-// ========================================
-
+// Cria e salva o pedido ANTES de abrir o WhatsApp.
 function finalizarPedido() {
     if (carrinho.length === 0) {
         alert("Seu pedido está vazio.");
         return;
     }
 
-    let mensagem = "*🛍️ NOVO PEDIDO - JOKER JEANS*\n\n";
+    const agora = new Date();
+    const pedidos = obterPedidos();
+    const proximoNumero = pedidos.reduce((maior, p) => Math.max(maior, Number(p.numero) || 0), 0) + 1;
 
-    carrinho.forEach((item, index) => {
-        const pecas = item.grades * item.pecasPorGrade;
-        const total = calcularTotalItem(item);
+    const itens = carrinho.map(item => ({
+        produtoId: item.produtoId,
+        produto: item.nome,
+        grades: item.grades,
+        pecasPorGrade: item.pecasPorGrade,
+        quantidadePecas: item.grades * item.pecasPorGrade,
+        precoUnitario: item.preco,
+        subtotal: calcularTotalItem(item)
+    }));
 
-        mensagem += `*${index + 1}. ${item.nome}*\n`;
+    const total = itens.reduce((soma, item) => soma + item.subtotal, 0);
+    const pedido = {
+        id: `JJ-${agora.getTime()}`,
+        numero: proximoNumero,
+        data: agora.toISOString(),
+        itens,
+        quantidadeTotalPecas: itens.reduce((soma, item) => soma + item.quantidadePecas, 0),
+        total
+    };
+
+    pedidos.push(pedido);
+
+    if (!salvarPedidos(pedidos)) return;
+
+    let mensagem = `*🛍️ NOVO PEDIDO - JOKER JEANS*\nPedido: *#${pedido.numero}*\n\n`;
+    itens.forEach((item, index) => {
+        mensagem += `*${index + 1}. ${item.produto}*\n`;
         mensagem += `Grades: ${item.grades}\n`;
         mensagem += `Peças por grade: ${item.pecasPorGrade}\n`;
-        mensagem += `Quantidade total: ${pecas} peças\n`;
-        mensagem += `Preço por peça: ${dinheiro(item.preco)}\n`;
-        mensagem += `Subtotal: ${dinheiro(total)}\n\n`;
+        mensagem += `Quantidade: ${item.quantidadePecas} peças\n`;
+        mensagem += `Preço por peça: ${dinheiro(item.precoUnitario)}\n`;
+        mensagem += `Subtotal: ${dinheiro(item.subtotal)}\n\n`;
     });
-
-    const total = carrinho.reduce(
-        (soma, item) => soma + calcularTotalItem(item),
-        0
-    );
-
-    const quantidadeTotal = carrinho.reduce(
-        (soma, item) =>
-            soma + item.grades * item.pecasPorGrade,
-        0
-    );
-
-    mensagem += `*TOTAL DE PEÇAS: ${quantidadeTotal}*\n`;
+    mensagem += `*TOTAL DE PEÇAS: ${pedido.quantidadeTotalPecas}*\n`;
     mensagem += `*TOTAL DO PEDIDO: ${dinheiro(total)}*\n\n`;
-    mensagem += "Aguardo confirmação do pedido. Obrigado!";
+    mensagem += "Pedido registrado com sucesso.";
 
-    const url =
-        `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(mensagem)}`;
+    carrinho = [];
+    atualizarCarrinho();
+    fecharCarrinho();
+    atualizarListaPedidos();
 
-    window.location.href = url;
+    // Abrir em nova aba evita perder a página e o registro local.
+    window.location.href = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(mensagem)}`;
+    alert(`Pedido #${pedido.numero} registrado como venda concluída neste dispositivo.`);
 }
 
-// ========================================
-// NAVEGAÇÃO
-// ========================================
-
 function irParaInicio() {
-    window.scrollTo({
-        top: 0,
-        behavior: "smooth"
-    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function irParaCategorias() {
-    document.getElementById("categorias")
-        .scrollIntoView({
-            behavior: "smooth",
-            block: "center"
-        });
+    document.getElementById("categorias").scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
-// ========================================
-// EVENTOS
-// ========================================
+// ================================
+// PAINEL DE ANÁLISE DE VENDAS
+// ================================
 
-document.getElementById("modal").addEventListener("click", event => {
-    if (event.target.id === "modal") {
-        closeModal();
+function abrirAnalise() {
+    document.getElementById("painel-analise").classList.add("active");
+    document.body.style.overflow = "hidden";
+    atualizarListaPedidos();
+    limparResultadoAnalise();
+}
+
+function fecharAnalise() {
+    const painel = document.getElementById("painel-analise");
+    if (!painel.classList.contains("active")) return;
+    painel.classList.remove("active");
+    if (!document.getElementById("cart-sidebar").classList.contains("active") &&
+        document.getElementById("modal").style.display !== "block") {
+        document.body.style.overflow = "";
     }
-});
+}
 
-// INICIAR APLICAÇÃO
+function limparResultadoAnalise() {
+    document.getElementById("resultado-analise").innerHTML =
+        `<p class="analise-instrucao">Escolha uma pergunta para consultar os pedidos finalizados.</p>`;
+}
+
+function pedidosNoPeriodo() {
+    const inicio = document.getElementById("filtro-inicio").value;
+    const fim = document.getElementById("filtro-fim").value;
+
+    return obterPedidos().filter(pedido => {
+        const data = new Date(pedido.data);
+        if (inicio && data < new Date(`${inicio}T00:00:00`)) return false;
+        if (fim && data > new Date(`${fim}T23:59:59`)) return false;
+        return true;
+    });
+}
+
+function agregarProdutos(pedidos) {
+    // Inicializa todos os produtos, inclusive os que ainda não venderam.
+    const mapa = new Map(produtos.map(produto => [produto.nome, {
+        nome: produto.nome,
+        pecas: 0,
+        faturamento: 0
+    }]));
+
+    pedidos.forEach(pedido => {
+        pedido.itens.forEach(item => {
+            const nome = item.produto;
+            if (!mapa.has(nome)) {
+                mapa.set(nome, { nome, pecas: 0, faturamento: 0 });
+            }
+            const registro = mapa.get(nome);
+            registro.pecas += Number(item.quantidadePecas || 0);
+            registro.faturamento += Number(item.subtotal || 0);
+        });
+    });
+
+    return [...mapa.values()].sort((a, b) => b.pecas - a.pecas);
+}
+
+function executarAnalise(tipo) {
+    const pedidos = pedidosNoPeriodo();
+    const resultado = document.getElementById("resultado-analise");
+    const agregados = agregarProdutos(pedidos);
+    const periodo = periodoTexto();
+
+    if (pedidos.length === 0) {
+        resultado.innerHTML = `
+            <div class="resultado-vazio">
+                <strong>Nenhuma venda encontrada.</strong>
+                <p>Finalize um pedido pelo catálogo para começar a consultar as vendas.</p>
+            </div>`;
+        return;
+    }
+
+    if (tipo === "mais" || tipo === "menos" || tipo === "mais-periodo" || tipo === "menos-periodo") {
+        const ordenados = tipo.includes("menos")
+            ? [...agregados].sort((a, b) => a.pecas - b.pecas)
+            : agregados;
+
+        const item = ordenados[0];
+        const titulo = tipo.includes("menos") ? "Produto com menor venda" : "Produto com maior venda";
+        resultado.innerHTML = `
+            <div class="resultado-destaque">
+                <span>${titulo}</span>
+                <h3>${item.nome}</h3>
+                <strong>${item.pecas} peças vendidas</strong>
+                <p>Faturamento registrado: ${dinheiro(item.faturamento)}</p>
+                <small>Período: ${periodo}</small>
+            </div>
+            ${renderRanking(agregados)}`;
+        return;
+    }
+
+    if (tipo === "estoque") {
+        const item = agregados[0];
+        resultado.innerHTML = `
+            <div class="resultado-destaque">
+                <span>Sugestão inicial de reposição</span>
+                <h3>${item.nome}</h3>
+                <strong>${item.pecas} peças vendidas</strong>
+                <p>É o produto com maior saída entre os pedidos finalizados no período selecionado.</p>
+                <small>Recomendação: avalie aumentar a reposição deste modelo, considerando também seu estoque atual, custo e margem.</small>
+            </div>
+            ${renderRanking(agregados)}`;
+    }
+}
+
+function periodoTexto() {
+    const inicio = document.getElementById("filtro-inicio").value;
+    const fim = document.getElementById("filtro-fim").value;
+    if (!inicio && !fim) return "Todo o histórico";
+    return `${inicio ? formatarData(inicio) : "início"} até ${fim ? formatarData(fim) : "hoje"}`;
+}
+
+function formatarData(valor) {
+    if (!valor) return "";
+    return new Date(`${valor}T12:00:00`).toLocaleDateString("pt-BR");
+}
+
+function renderRanking(itens) {
+    if (!itens.length) return "";
+    return `
+        <div class="ranking-produtos">
+            <h4>Desempenho dos produtos</h4>
+            ${itens.map((item, index) => `
+                <div class="ranking-linha">
+                    <span>${index + 1}. ${item.nome}</span>
+                    <strong>${item.pecas} peças</strong>
+                </div>`).join("")}
+        </div>`;
+}
+
+function atualizarListaPedidos() {
+    const pedidos = obterPedidos().sort((a, b) => new Date(b.data) - new Date(a.data));
+    const container = document.getElementById("lista-pedidos");
+    document.getElementById("total-pedidos-local").textContent = `${pedidos.length} pedidos registrados neste dispositivo`;
+
+    if (!pedidos.length) {
+        container.innerHTML = `<p class="analise-instrucao">Ainda não existem pedidos registrados neste dispositivo.</p>`;
+        return;
+    }
+
+    container.innerHTML = pedidos.map(pedido => `
+        <article class="pedido-registro">
+            <div class="pedido-registro-topo">
+                <strong>Pedido #${pedido.numero}</strong>
+                <span class="pedido-concluido">Venda concluída</span>
+            </div>
+            <small>${new Date(pedido.data).toLocaleString("pt-BR")}</small>
+            <p>${pedido.itens.map(item => `${item.produto} (${item.quantidadePecas} peças)`).join(" • ")}</p>
+            <strong>${dinheiro(pedido.total)}</strong>
+        </article>`).join("");
+}
+
+function exportarPedidos() {
+    const dados = obterPedidos();
+    const blob = new Blob([JSON.stringify(dados, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `joker-jeans-pedidos-${new Date().toISOString().slice(0, 10)}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+}
+
+function importarPedidos(event) {
+    const arquivo = event.target.files[0];
+    if (!arquivo) return;
+
+    const leitor = new FileReader();
+    leitor.onload = () => {
+        try {
+            const importados = JSON.parse(leitor.result);
+            if (!Array.isArray(importados)) throw new Error("Formato inválido");
+            const atuais = obterPedidos();
+            const mapa = new Map(atuais.map(p => [p.id, p]));
+            importados.forEach(p => {
+                if (p && p.id && Array.isArray(p.itens)) mapa.set(p.id, p);
+            });
+            if (salvarPedidos([...mapa.values()])) {
+                atualizarListaPedidos();
+                alert("Backup importado. Os pedidos foram mesclados com os registros existentes.");
+            }
+        } catch (erro) {
+            alert("Não foi possível importar. Selecione um backup JSON válido da Joker Jeans.");
+        }
+        event.target.value = "";
+    };
+    leitor.readAsText(arquivo);
+}
+
 init();
