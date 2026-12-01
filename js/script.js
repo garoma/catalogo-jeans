@@ -1,151 +1,120 @@
+
 // CONFIGURAÇÃO
 const WHATSAPP_NUMERO = '5581991257099';
 
+// Conexão com o Supabase
+const SUPABASE_URL = 'https://oyifkuyoamelxyowkjgj.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_vv0VFXkuXlcxozVnGtSMNw_xW40qv3r';
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+);
+
+// const USUARIO_ANALISE = "joker";
+// const SENHA_ANALISE = "maria1010";
+let produtos = [];
+let sessaoAdmin = false;
+
 // PRODUTOS
-const produtos = [
-    {
-        nome: "Colete de Manga – Azul Claro",
-        descricao: "Colete jeans feminino de manga curta, moderno e elegante. Perfeito para compor looks casuais e estilosos em diversas ocasiões. Confortável, versátil e fácil de combinar com shorts, saias ou calças, trazendo um toque fashion ao visual.",
-        preco: "R$ 35,00",
-        midias: [
-            {tipo: "img", src: "images/produtos/produto7-1.jpeg"},
-            {tipo: "img", src: "images/produtos/produto7-2.jpeg"},
-            {tipo: "img", src: "images/produtos/produto7-3.jpeg"}
-        ],
-        tamanhos: "P, M, G, GG",
-        grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
-    },
-    {
-        nome: "Colete de Manga – Azul Escuro",
-        descricao: "Colete jeans feminino de manga curta, moderno e elegante. Perfeito para compor looks casuais e estilosos em diversas ocasiões. Confortável, versátil e fácil de combinar com shorts, saias ou calças, trazendo um toque fashion ao visual.",
-        preco: "R$ 35,00",
-        midias: [
-            {tipo: "img", src: "images/produtos/produto8-1.jpeg"},
-            {tipo: "img", src: "images/produtos/produto8-2.jpeg"},
-            {tipo: "img", src: "images/produtos/produto8-3.jpeg"}
-        ],
-        tamanhos: "P, M, G, GG",
-        grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
-    },
-    {
-        nome: "Calça Jeans Mon – Azul Claro",
-        descricao: "Calça jeans moderna com cintura alta que valoriza a silhueta e proporciona um caimento elegante. Confeccionada em jeans azul escuro, é versátil e fácil de combinar, perfeita para looks casuais ou mais sofisticados com muito conforto e estilo. 👖✨",
-        preco: "R$ 35,00",
-        midias: [
-            {tipo: "img", src: "images/produtos/produto9-1.jpeg"},
-            {tipo: "img", src: "images/produtos/produto9-2.jpeg"},
-            {tipo: "img", src: "images/produtos/produto9-3.jpeg"}
-        ],
-        tamanhos: "34, 36, 38, 40, 42, 44",
-        grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
-    },
-    {
-        nome: "Calça Jeans Mon – Azul Escuro",
-        descricao: "Calça jeans moderna com cintura alta que valoriza a silhueta e proporciona um caimento elegante. Confeccionada em jeans azul escuro, é versátil e fácil de combinar, perfeita para looks casuais ou mais sofisticados com muito conforto e estilo. 👖✨",
-        preco: "R$ 35,00",
-        midias: [
-            {tipo: "img", src: "images/produtos/produto10-1.jpeg"},
-            {tipo: "img", src: "images/produtos/produto10-2.jpeg"},
-            {tipo: "img", src: "images/produtos/produto10-3.jpeg"}
-        ],
-        tamanhos: "34, 36, 38, 40, 42, 44",
-        grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
-    },
-    {
-        nome: "Calça Jeans Skinny – Azul Claro",
-        descricao: "Calça jeans skinny feminina com modelagem que valoriza a silhueta, oferecendo um caimento perfeito ao corpo. Confeccionada em jeans de alta qualidade, possui toque macio, excelente elasticidade e conforto para o uso diário.",
-        preco: "R$ 28,00",
-        midias: [
-            {tipo: "img", src: "images/produtos/produto1-1.jpeg"},
-            {tipo: "img", src: "images/produtos/produto1-2.jpeg"},
-            {tipo: "img", src: "images/produtos/produto1-3.jpeg"}
-        ],
-        tamanhos: "36, 38, 40, 42, 44, 46",
-        grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
-    },
-    {
-        nome: "Calça Jeans Skinny – Azul Escuro",
-        descricao: "Calça jeans skinny feminina com modelagem que valoriza a silhueta, oferecendo um caimento perfeito ao corpo. Confeccionada em jeans de alta qualidade, possui toque macio, excelente elasticidade e conforto para o uso diário.",
-        preco: "R$ 28,00",
-        midias: [
-            {tipo: "img", src: "images/produtos/produto2-1.jpeg"},
-            {tipo: "img", src: "images/produtos/produto2-2.jpeg"},
-            {tipo: "img", src: "images/produtos/produto2-3.jpeg"}
-        ],
-        tamanhos: "36, 38, 40, 42, 44, 46",
-        grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
-    },
-    {
-        nome: "Saia Jeans Curta – Azul Médio",
-        descricao: "Saia jeans feminina curta com modelagem moderna e caimento impecável, ideal para valorizar a silhueta com conforto e estilo. Confeccionada em jeans de alta qualidade, possui estrutura firme, toque macio e excelente durabilidade.",
-        preco: "R$ 20,00",
-        midias: [
-            {tipo: "img", src: "images/produtos/produto3-1.jpeg"},
-            {tipo: "img", src: "images/produtos/produto3-2.jpeg"}
-        ],
-        tamanhos: "36, 38, 40, 42, 44, 46",
-        grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
-    },
-    {
-        nome: "Saia Jeans Curta – Azul Escuro",
-        descricao: "Saia jeans feminina curta com modelagem moderna e caimento impecável, ideal para valorizar a silhueta com conforto e estilo. Confeccionada em jeans de alta qualidade, possui estrutura firme, toque macio e excelente durabilidade.",
-        preco: "R$ 20,00",
-        midias: [
-            {tipo: "img", src: "images/produtos/produto4-1.jpeg"},
-            {tipo: "img", src: "images/produtos/produto4-2.jpeg"}
-        ],
-        tamanhos: "36, 38, 40, 42, 44, 46",
-        grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
-    },
-    {
-        nome: "Calça Jeans Pantalona de Elástico Azul Claro",
-        descricao: "Calça jeans feminina wide leg com modelagem moderna e caimento impecável. Possui cintura média/alta que valoriza a silhueta e pernas amplas que garantem conforto e estilo. Confeccionada em jeans de alta qualidade, ideal para compor looks casuais ou fashionistas.",
-        preco: "R$ 30,00",
-        midias: [{tipo: "video", src: "images/videos/produto1.mp4"}],
-        tamanhos: "36, 38, 40, 42, 44, 46",
-        grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
-    },
-    {
-        nome: "Calça Jeans Wide Leg Azul Claro (Costas)",
-        descricao: "Calça jeans wide leg com excelente caimento traseiro, valorizando o quadril e garantindo ajuste perfeito. Modelagem moderna com acabamento de qualidade, ideal para quem busca estilo aliado ao conforto.",
-        preco: "R$ 35,00",
-        midias: [{tipo: "video", src: "images/videos/produto2.mp4"}],
-        tamanhos: "36, 38, 40, 42, 44, 46",
-        grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
-    },
-    {
-        nome: "Calça Jeans Wide Leg Azul Médio",
-        descricao: "Calça jeans feminina wide leg em tom azul médio clássico. Possui cintura média/alta e modelagem elegante, perfeita para composições sofisticadas ou casuais. Ideal para uso diário ou ocasiões especiais.",
-        preco: "R$ 35,00",
-        midias: [{tipo: "video", src: "images/videos/produto3.mp4"}],
-        tamanhos: "36, 38, 40, 42, 44, 46",
-        grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
-    },
-    {
-        nome: "Short Meia Cocha Feminino",
-        descricao: "Short jeans feminino com modelagem justa e confortável, ideal para looks modernos e sensuais. Confeccionado em jeans de qualidade, valoriza as curvas sem perder o conforto.",
-        preco: "R$ 22,00",
-        midias: [{tipo: "video", src: "images/videos/produto4.mp4"}],
-        tamanhos: "36, 38, 40, 42, 44, 46",
-        grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
-    },
-    {
-        nome: "Calça Jeans Flare Azul Médio",
-        descricao: "Calça jeans feminina flare, com modelagem que alonga a silhueta e proporciona um visual elegante. Possui cintura média/alta e acabamento impecável, ideal para quem busca sofisticação no dia a dia.",
-        preco: "R$ 28,00",
-        midias: [{tipo: "video", src: "images/videos/produto5.mp4"}],
-        tamanhos: "36, 38, 40, 42, 44, 46",
-        grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
-    },
-    {
-        nome: "Calça Jeans Flare Azul Claro",
-        descricao: "Calça jeans flare feminina com caimento perfeito e visual moderno. A modelagem proporciona elegância e conforto, sendo ideal para compor looks fashion e versáteis.",
-        preco: "R$ 28,00",
-        midias: [{tipo: "video", src: "images/videos/produto6.mp4"}],
-        tamanhos: "36, 38, 40, 42, 44, 46",
-        grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
-    }
-];
+// const produtos = [
+//     {
+//         nome: "Colete de Manga",
+//         descricao: "Colete jeans feminino de manga curta, moderno e elegante. Perfeito para compor looks casuais e estilosos em diversas ocasiões. Confortável, versátil e fácil de combinar com shorts, saias ou calças, trazendo um toque fashion ao visual.",
+//         preco: "R$ 35,00",
+//         midias: [
+//             {tipo: "img", src: "images/produtos/produto7-1.jpeg"},
+//             {tipo: "img", src: "images/produtos/produto7-2.jpeg"},
+//             {tipo: "img", src: "images/produtos/produto7-3.jpeg"},
+//             {tipo: "img", src: "images/produtos/produto8-1.jpeg"},
+//             {tipo: "img", src: "images/produtos/produto8-2.jpeg"},
+//             {tipo: "img", src: "images/produtos/produto8-3.jpeg"}
+//         ],
+//         tamanhos: "P, M, G, GG",
+//         grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
+//     },
+//     {
+//         nome: "Calça Jeans Mon",
+//         descricao: "Calça jeans moderna com cintura alta que valoriza a silhueta e proporciona um caimento elegante. Confeccionada em jeans azul escuro, é versátil e fácil de combinar, perfeita para looks casuais ou mais sofisticados com muito conforto e estilo. 👖✨",
+//         preco: "R$ 35,00",
+//         midias: [
+//             {tipo: "img", src: "images/produtos/produto9-1.jpeg"},
+//             {tipo: "img", src: "images/produtos/produto9-2.jpeg"},
+//             {tipo: "img", src: "images/produtos/produto9-3.jpeg"},
+//             {tipo: "img", src: "images/produtos/produto10-1.jpeg"},
+//             {tipo: "img", src: "images/produtos/produto10-2.jpeg"},
+//             {tipo: "img", src: "images/produtos/produto10-3.jpeg"}
+//         ],
+//         tamanhos: "34, 36, 38, 40, 42, 44",
+//         grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
+//     },
+//     {
+//         nome: "Calça Jeans Skinny",
+//         descricao: "Calça jeans skinny feminina com modelagem que valoriza a silhueta, oferecendo um caimento perfeito ao corpo. Confeccionada em jeans de alta qualidade, possui toque macio, excelente elasticidade e conforto para o uso diário.",
+//         preco: "R$ 28,00",
+//         midias: [
+//             {tipo: "img", src: "images/produtos/produto1-1.jpeg"},
+//             {tipo: "img", src: "images/produtos/produto1-2.jpeg"},
+//             {tipo: "img", src: "images/produtos/produto1-3.jpeg"},
+//             {tipo: "img", src: "images/produtos/produto2-1.jpeg"},
+//             {tipo: "img", src: "images/produtos/produto2-2.jpeg"},
+//             {tipo: "img", src: "images/produtos/produto2-3.jpeg"}
+//         ],
+//         tamanhos: "36, 38, 40, 42, 44, 46",
+//         grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
+//     },
+//     {
+//         nome: "Saia Jeans Curta",
+//         descricao: "Saia jeans feminina curta com modelagem moderna e caimento impecável, ideal para valorizar a silhueta com conforto e estilo. Confeccionada em jeans de alta qualidade, possui estrutura firme, toque macio e excelente durabilidade.",
+//         preco: "R$ 20,00",
+//         midias: [
+//             {tipo: "img", src: "images/produtos/produto3-1.jpeg"},
+//             {tipo: "img", src: "images/produtos/produto3-2.jpeg"},
+//             {tipo: "img", src: "images/produtos/produto4-1.jpeg"},
+//             {tipo: "img", src: "images/produtos/produto4-2.jpeg"}
+//         ],
+//         tamanhos: "36, 38, 40, 42, 44, 46",
+//         grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
+//     },
+//     {
+//         nome: "Calça Jeans Pantalona de Elástico",
+//         descricao: "Calça jeans feminina wide leg com modelagem moderna e caimento impecável. Possui cintura média/alta que valoriza a silhueta e pernas amplas que garantem conforto e estilo. Confeccionada em jeans de alta qualidade, ideal para compor looks casuais ou fashionistas.",
+//         preco: "R$ 30,00",
+//         midias: [{tipo: "video", src: "images/videos/produto1.mp4"}],
+//         tamanhos: "36, 38, 40, 42, 44, 46",
+//         grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
+//     },
+//     {
+//         nome: "Calça Jeans Wide Leg",
+//         descricao: "Calça jeans wide leg com excelente caimento traseiro, valorizando o quadril e garantindo ajuste perfeito. Modelagem moderna com acabamento de qualidade, ideal para quem busca estilo aliado ao conforto.",
+//         preco: "R$ 35,00",
+//         midias: [
+//             {tipo: "video", src: "images/videos/produto2.mp4"},
+//             {tipo: "video", src: "images/videos/produto3.mp4"}
+//         ],
+//         tamanhos: "36, 38, 40, 42, 44, 46",
+//         grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
+//     },
+//     {
+//         nome: "Short Meia Cocha Feminino",
+//         descricao: "Short jeans feminino com modelagem justa e confortável, ideal para looks modernos e sensuais. Confeccionado em jeans de qualidade, valoriza as curvas sem perder o conforto.",
+//         preco: "R$ 22,00",
+//         midias: [{tipo: "video", src: "images/videos/produto4.mp4"}],
+//         tamanhos: "36, 38, 40, 42, 44, 46",
+//         grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
+//     },
+//     {
+//         nome: "Calça Jeans Flare",
+//         descricao: "Calça jeans feminina flare, com modelagem que alonga a silhueta e proporciona um visual elegante. Possui cintura média/alta e acabamento impecável, ideal para quem busca sofisticação no dia a dia.",
+//         preco: "R$ 28,00",
+//         midias: [
+//             { tipo: "video", src: "images/videos/produto5.mp4" },
+//             { tipo: "video", src: "images/videos/produto6.mp4" }
+//         ],
+//         tamanhos: "36, 38, 40, 42, 44, 46",
+//         grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
+//     }
+// ];
 
 let carrinho = [];
 let currentProduct = null;
@@ -153,6 +122,7 @@ let modalPosition = 0;
 let categoriaAtual = "Todos";
 
 const CHAVE_PEDIDOS = "joker_pedidos_v1";
+let pedidosCache = [];
 
 const dinheiro = valor => Number(valor || 0).toLocaleString("pt-BR", {
     style: "currency",
@@ -169,60 +139,141 @@ function pecasPorGrade(produto) {
 }
 
 function categoriaProduto(produto) {
+    if (produto.categoria) {
+        return produto.categoria;
+    }
+
+    // Compatibilidade com produtos antigos
     const nome = produto.nome.toLowerCase();
+
     if (nome.includes("colete")) return "Coletes";
     if (nome.includes("saia")) return "Saias";
     if (nome.includes("short")) return "Shorts";
+
     return "Calças";
 }
 
 function obterPedidos() {
-    try {
-        const pedidos = JSON.parse(localStorage.getItem(CHAVE_PEDIDOS) || "[]");
-        // Compatibilidade: pedidos antigos também passam a contar como vendas concluídas.
-        let precisaAtualizar = false;
-        pedidos.forEach(pedido => {
-            if (Object.prototype.hasOwnProperty.call(pedido, "status")) {
-                delete pedido.status;
-                precisaAtualizar = true;
-            }
-        });
-        if (precisaAtualizar) {
-            localStorage.setItem(CHAVE_PEDIDOS, JSON.stringify(pedidos));
-        }
-        return pedidos;
-    } catch (erro) {
-        console.error("Não foi possível ler os pedidos salvos.", erro);
-        return [];
-    }
+    return pedidosCache;
 }
 
 function salvarPedidos(pedidos) {
+    pedidosCache = pedidos;
+    return true;
+}
+
+/**
+ * Registra o pedido no PostgreSQL centralizado.
+ */
+async function registrarPedidoNoSupabase(pedido) {
+    const { data, error } = await supabaseClient.rpc("registrar_pedido", {
+        p_pedido: {
+            numero: pedido.numero,
+            data: pedido.data,
+            total: pedido.total,
+
+            clienteNome: pedido.clienteNome,
+            clienteTelefone: pedido.clienteTelefone,
+
+            itens: pedido.itens.map(item => ({
+                produtoId: item.produtoId,
+                produto: item.produto,
+                cor: item.cor,
+                tamanhos: item.tamanhos,
+                grades: item.grades,
+                pecasPorGrade: item.pecasPorGrade,
+                quantidadePecas: item.quantidadePecas,
+                precoUnitario: item.precoUnitario,
+                subtotal: item.subtotal
+            }))
+        }
+    });
+
+    if (error) {
+        console.error("Erro ao gravar pedido no Supabase:", error);
+        throw error;
+    }
+
+    return data;
+}
+
+async function restaurarSessaoAdmin() {
+    const mensagem = document.getElementById("login-mensagem");
+
     try {
-        localStorage.setItem(CHAVE_PEDIDOS, JSON.stringify(pedidos));
-        return true;
+        // 1. Recuperar a sessão salva pelo Supabase Auth
+        const { data, error } = await supabaseClient.auth.getSession();
+
+        if (error || !data.session) {
+            sessaoAdmin = false;
+            mostrarAreaAnalise(false);
+            return;
+        }
+
+        // 2. Confirmar autorização na Edge Function
+        const { data: resultado, error: erroFuncao } =
+            await supabaseClient.functions.invoke(
+                "listar-pedidos-analise"
+            );
+
+        if (erroFuncao || !resultado?.sucesso) {
+            console.warn("Sessão sem autorização administrativa:", erroFuncao);
+
+            await supabaseClient.auth.signOut();
+
+            sessaoAdmin = false;
+            mostrarAreaAnalise(false);
+
+            if (mensagem) {
+                mensagem.textContent =
+                    "Sua sessão expirou ou não possui autorização administrativa.";
+            }
+
+            return;
+        }
+
+        // 3. Sessão válida e administrador autorizado
+        sessaoAdmin = true;
+        mostrarAreaAnalise(true);
+
+        // 4. Carregar os pedidos
+        await atualizarListaPedidos();
+
     } catch (erro) {
-        alert("Não foi possível salvar o pedido. O armazenamento do navegador pode estar cheio.");
-        console.error(erro);
-        return false;
+        console.error("Erro ao restaurar sessão:", erro);
+
+        sessaoAdmin = false;
+        mostrarAreaAnalise(false);
     }
 }
 
-function init() {
-    renderProdutos();
+async function init() {
+
+    // Primeiro carrega os produtos do Supabase.
+    await carregarProdutos();
+
+    // Depois inicializa o carrinho.
     atualizarCarrinho();
 
-    document.getElementById("pesquisa-produto").addEventListener("input", renderProdutos);
+    // Pesquisa de produtos.
+    document.getElementById("pesquisa-produto")
+        .addEventListener("input", renderProdutos);
 
+    // Filtro de categorias.
     document.querySelectorAll(".categoria").forEach(botao => {
         botao.addEventListener("click", () => {
             categoriaAtual = botao.dataset.categoria;
-            document.querySelectorAll(".categoria").forEach(b => b.classList.remove("ativa"));
+
+            document.querySelectorAll(".categoria")
+                .forEach(b => b.classList.remove("ativa"));
+
             botao.classList.add("ativa");
+
             renderProdutos();
         });
     });
 
+    // Atalhos do teclado.
     document.addEventListener("keydown", event => {
         if (event.key === "Escape") {
             closeModal();
@@ -231,12 +282,21 @@ function init() {
         }
     });
 
-    document.getElementById("modal").addEventListener("click", event => {
-        if (event.target.id === "modal") closeModal();
-    });
+    // Fechar modal clicando fora.
+    document.getElementById("modal")
+        .addEventListener("click", event => {
+            if (event.target.id === "modal") {
+                closeModal();
+            }
+        });
 
+    // Filtros de análise.
     document.getElementById("filtro-inicio").value = "";
     document.getElementById("filtro-fim").value = "";
+
+    mostrarAreaAnalise(sessaoAdmin);
+
+    // Atualiza os pedidos.
     atualizarListaPedidos();
 }
 
@@ -264,6 +324,7 @@ function renderProdutos() {
                 <div class="produto-imagem">${midia}</div>
                 <div class="produto-info">
                     <h3>${produto.nome}</h3>
+                    <p class="produto-cores">Nas cores Delavê e Stone</p>
                     <div class="preco">${produto.preco}<small>/ peça</small></div>
                     <button class="btn-ver-mais" onclick="event.stopPropagation(); openModal(${index})">Ver produto</button>
                 </div>
@@ -291,6 +352,14 @@ function openModal(index) {
         <p>${produto.descricao}</p>
         <div class="info-grade"><strong>Numeração:</strong> ${produto.tamanhos}<br><strong>Grade:</strong> ${quantidade} peças</div>
         <div class="preco">${produto.preco}<small>/ peça</small></div>
+        <div class="tamanho-select">
+            <label for="cor-select">Cor desejada</label>
+            <select id="cor-select" required>
+                <option value="">Selecione a cor</option>
+                <option value="Delavê">Delavê</option>
+                <option value="Stone">Stone</option>
+            </select>
+        </div>
         <div class="tamanho-select">
             <label for="tamanho-select">Quantidade de grades</label>
             <select id="tamanho-select">
@@ -330,6 +399,7 @@ function atualizarModalDots() {
     document.getElementById("modal-dots").innerHTML = midias.map((_, index) =>
         `<span class="dot ${index === modalPosition ? "active" : ""}" onclick="selecionarMidia(${index})"></span>`
     ).join("");
+
     document.querySelectorAll("#modal-carousel .carousel-btn").forEach(botao => {
         botao.style.display = midias.length > 1 ? "flex" : "none";
     });
@@ -346,22 +416,42 @@ function pauseAllVideos() {
     document.querySelectorAll("video").forEach(video => video.pause());
 }
 
+
 function adicionarAoCarrinho() {
-    const grades = Number(document.getElementById("tamanho-select").value);
+    const cor = document.getElementById("cor-select").value;
+
+    if (!cor) {
+        alert("Selecione a cor desejada: Delavê ou Stone.");
+        return;
+    }
+
+    const grades = Number(
+        document.getElementById("tamanho-select").value
+    );
+
     if (!grades) {
         alert("Selecione a quantidade de grades.");
         return;
     }
 
     const produto = produtos[currentProduct];
+
     carrinho.push({
         id: Date.now() + Math.random(),
-        produtoId: currentProduct,
+
+        // ID verdadeiro do produto no Supabase
+        produtoId: produto.produtoId,
+
         nome: produto.nome,
-        preco: precoNumerico(produto.preco),
+        cor,
+
+        // Preço numérico vindo do banco
+        preco: produto.precoNumerico,
+
         grades,
         pecasPorGrade: pecasPorGrade(produto),
         tamanhos: produto.tamanhos,
+
         imagem: produto.midias.find(m => m.tipo === "img")?.src || ""
     });
 
@@ -382,6 +472,7 @@ function removerDoCarrinho(id) {
 function atualizarCarrinho() {
     const cartItems = document.getElementById("cart-items");
     const quantidadeGrades = carrinho.reduce((total, item) => total + item.grades, 0);
+
     document.getElementById("cart-count").textContent = quantidadeGrades;
 
     if (carrinho.length === 0) {
@@ -393,6 +484,7 @@ function atualizarCarrinho() {
     cartItems.innerHTML = carrinho.map(item => {
         const total = calcularTotalItem(item);
         const pecas = item.grades * item.pecasPorGrade;
+
         const imagem = item.imagem
             ? `<img src="${item.imagem}" class="cart-item-img" alt="${item.nome}">`
             : `<div class="cart-item-img cart-video-placeholder">🎥</div>`;
@@ -402,6 +494,7 @@ function atualizarCarrinho() {
                 ${imagem}
                 <div class="cart-item-info">
                     <h4>${item.nome}</h4>
+                    <p>Cor: <strong>${item.cor || "Não informada"}</strong></p>
                     <p>${item.grades} ${item.grades === 1 ? "grade" : "grades"}</p>
                     <p>${pecas} peças • ${dinheiro(item.preco)} cada</p>
                     <p class="cart-item-price">${dinheiro(total)}</p>
@@ -423,6 +516,7 @@ function abrirCarrinho() {
 function fecharCarrinho() {
     document.getElementById("cart-sidebar").classList.remove("active");
     document.getElementById("cart-overlay").classList.remove("active");
+
     if (document.getElementById("modal").style.display !== "block" &&
         !document.getElementById("painel-analise").classList.contains("active")) {
         document.body.style.overflow = "";
@@ -434,62 +528,130 @@ function toggleCart() {
     sidebar.classList.contains("active") ? fecharCarrinho() : abrirCarrinho();
 }
 
-// Cria e salva o pedido ANTES de abrir o WhatsApp.
-function finalizarPedido() {
+// Registra o pedido no Supabase antes de abrir o WhatsApp.
+async function finalizarPedido() {
     if (carrinho.length === 0) {
         alert("Seu pedido está vazio.");
         return;
     }
 
-    const agora = new Date();
-    const pedidos = obterPedidos();
-    const proximoNumero = pedidos.reduce((maior, p) => Math.max(maior, Number(p.numero) || 0), 0) + 1;
+    const nomeInput = document.getElementById("cliente-nome");
+    const telefoneInput = document.getElementById("cliente-telefone");
 
-    const itens = carrinho.map(item => ({
-        produtoId: item.produtoId,
-        produto: item.nome,
-        grades: item.grades,
-        pecasPorGrade: item.pecasPorGrade,
-        quantidadePecas: item.grades * item.pecasPorGrade,
-        precoUnitario: item.preco,
-        subtotal: calcularTotalItem(item)
-    }));
+    const clienteNome = nomeInput.value.trim();
+    const clienteTelefone = telefoneInput.value.replace(/\D/g, "");
 
-    const total = itens.reduce((soma, item) => soma + item.subtotal, 0);
-    const pedido = {
-        id: `JJ-${agora.getTime()}`,
-        numero: proximoNumero,
-        data: agora.toISOString(),
-        itens,
-        quantidadeTotalPecas: itens.reduce((soma, item) => soma + item.quantidadePecas, 0),
-        total
-    };
+    if (!clienteNome) {
+        alert("Informe o nome do comprador.");
+        nomeInput.focus();
+        return;
+    }
 
-    pedidos.push(pedido);
+    if (clienteTelefone.length < 10 || clienteTelefone.length > 13) {
+        alert("Informe um WhatsApp válido com DDD.");
+        telefoneInput.focus();
+        return;
+    }
 
-    if (!salvarPedidos(pedidos)) return;
+    const botaoFinalizar = document.getElementById("btn-finalizar-pedido");
 
-    let mensagem = `*🛍️ NOVO PEDIDO - JOKER JEANS*\nPedido: *#${pedido.numero}*\n\n`;
-    itens.forEach((item, index) => {
-        mensagem += `*${index + 1}. ${item.produto}*\n`;
-        mensagem += `Grades: ${item.grades}\n`;
-        mensagem += `Peças por grade: ${item.pecasPorGrade}\n`;
-        mensagem += `Quantidade: ${item.quantidadePecas} peças\n`;
-        mensagem += `Preço por peça: ${dinheiro(item.precoUnitario)}\n`;
-        mensagem += `Subtotal: ${dinheiro(item.subtotal)}\n\n`;
-    });
-    mensagem += `*TOTAL DE PEÇAS: ${pedido.quantidadeTotalPecas}*\n`;
-    mensagem += `*TOTAL DO PEDIDO: ${dinheiro(total)}*\n\n`;
-    mensagem += "Pedido registrado com sucesso.";
+    if (botaoFinalizar) {
+        if (botaoFinalizar.disabled) return;
 
-    carrinho = [];
-    atualizarCarrinho();
-    fecharCarrinho();
-    atualizarListaPedidos();
+        botaoFinalizar.disabled = true;
+        botaoFinalizar.textContent = "Registrando pedido...";
+    }
 
-    // Abrir em nova aba evita perder a página e o registro local.
-    window.location.href = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(mensagem)}`;
-    alert(`Pedido #${pedido.numero} registrado como venda concluída neste dispositivo.`);
+    try {
+        const agora = new Date();
+
+        const itens = carrinho.map(item => ({
+            produtoId: item.produtoId,
+            produto: item.nome,
+            cor: item.cor || "Não informada",
+            tamanhos: item.tamanhos,
+            grades: item.grades,
+            pecasPorGrade: item.pecasPorGrade,
+            quantidadePecas: item.grades * item.pecasPorGrade,
+            precoUnitario: item.preco,
+            subtotal: calcularTotalItem(item)
+        }));
+
+        const total = itens.reduce(
+            (soma, item) => soma + item.subtotal,
+            0
+        );
+
+        const pedido = {
+            id: `JJ-${agora.getTime()}`,
+            numero: `JJ-${agora.getTime()}`,
+            data: agora.toISOString(),
+
+            clienteNome,
+            clienteTelefone,
+
+            itens,
+
+            quantidadeTotalPecas: itens.reduce(
+                (soma, item) => soma + item.quantidadePecas,
+                0
+            ),
+
+            total
+        };
+
+        // Grava primeiro no banco centralizado.
+        const idBanco = await registrarPedidoNoSupabase(pedido);
+
+        pedido.idBanco = idBanco;
+
+        // Mantém a cópia local para compatibilidade.
+        const pedidosLocais = obterPedidos();
+        pedidosLocais.push(pedido);
+        salvarPedidos(pedidosLocais);
+
+        let mensagem = `*🛍️ NOVO PEDIDO - JOKER JEANS*\n`;
+        mensagem += `Pedido: *#${pedido.numero}*\n`;
+        mensagem += `Cliente: *${clienteNome}*\n`;
+        mensagem += `WhatsApp: ${clienteTelefone}\n\n`;
+
+        itens.forEach((item, index) => {
+            mensagem += `*${index + 1}. ${item.produto}*\n`;
+            mensagem += `Cor: ${item.cor}\n`;
+            mensagem += `Grades: ${item.grades}\n`;
+            mensagem += `Peças por grade: ${item.pecasPorGrade}\n`;
+            mensagem += `Quantidade: ${item.quantidadePecas} peças\n`;
+            mensagem += `Preço por peça: ${dinheiro(item.precoUnitario)}\n`;
+            mensagem += `Subtotal: ${dinheiro(item.subtotal)}\n\n`;
+        });
+
+        mensagem += `*TOTAL DE PEÇAS: ${pedido.quantidadeTotalPecas}*\n`;
+        mensagem += `*TOTAL DO PEDIDO: ${dinheiro(total)}*\n\n`;
+        mensagem += "Pedido registrado com sucesso.";
+
+        carrinho = [];
+        atualizarCarrinho();
+        fecharCarrinho();
+
+        await atualizarListaPedidos();
+
+        window.location.href =
+            `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(mensagem)}`;
+
+    } catch (erro) {
+        console.error(erro);
+
+        alert(
+            "Não foi possível registrar o pedido. " +
+            "Verifique sua conexão. Seu carrinho foi mantido."
+        );
+
+    } finally {
+        if (botaoFinalizar) {
+            botaoFinalizar.disabled = false;
+            botaoFinalizar.textContent = "Finalizar pelo WhatsApp";
+        }
+    }
 }
 
 function irParaInicio() {
@@ -497,24 +659,186 @@ function irParaInicio() {
 }
 
 function irParaCategorias() {
-    document.getElementById("categorias").scrollIntoView({ behavior: "smooth", block: "center" });
+    document.getElementById("categorias").scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
+}
+
+
+function irParaInicio() {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function irParaCategorias() {
+    document.getElementById("categorias").scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
 }
 
 // ================================
 // PAINEL DE ANÁLISE DE VENDAS
 // ================================
 
-function abrirAnalise() {
+async function abrirAnalise() {
     document.getElementById("painel-analise").classList.add("active");
     document.body.style.overflow = "hidden";
-    atualizarListaPedidos();
+
     limparResultadoAnalise();
+
+    const logado = sessionStorage.getItem("joker_admin_logado") === "true";
+
+    mostrarAreaAnalise(logado);
+
+    if (logado) {
+        await atualizarListaPedidos();
+    }
+}
+
+function mostrarAreaAnalise(logado) {
+    document.getElementById("login-analise").hidden = logado;
+    document.querySelector(".analise-conteudo").hidden = !logado;
+
+    const btnSair = document.getElementById("btn-sair-analise");
+
+    if (btnSair) {
+        btnSair.hidden = !logado;
+    }
+}
+
+
+async function entrarPainelAnalise(event) {
+    event.preventDefault();
+
+    const email = document.getElementById("login-email").value.trim();
+    const senha = document.getElementById("login-senha").value;
+    const mensagem = document.getElementById("login-mensagem");
+
+    mensagem.textContent = "Validando acesso...";
+    mensagem.style.color = "";
+
+    try {
+        // 1. Autenticar no Supabase Auth
+        const { data, error } = await supabaseClient.auth.signInWithPassword({
+            email: email,
+            password: senha
+        });
+
+        if (error || !data.session) {
+            mensagem.textContent = "E-mail ou senha incorretos.";
+            return;
+        }
+
+        // 2. Verificar autorização administrativa na Edge Function
+        const { data: resultado, error: erroFuncao } =
+            await supabaseClient.functions.invoke(
+                "listar-pedidos-analise"
+            );
+
+        if (erroFuncao || !resultado?.sucesso) {
+            await supabaseClient.auth.signOut();
+
+            mensagem.textContent =
+                "Usuário autenticado, mas sem autorização administrativa.";
+
+            return;
+        }
+
+        // 3. Acesso autorizado
+        sessaoAdmin = true;
+
+        mensagem.textContent = "";
+
+        mostrarAreaAnalise(true);
+
+        await atualizarListaPedidos();
+
+    } catch (erro) {
+        console.error("Erro no login administrativo:", erro);
+
+        mensagem.textContent =
+            "Não foi possível acessar o painel. Tente novamente.";
+    }
+}
+
+
+async function sairPainelAnalise() {
+    try {
+        await supabaseClient.auth.signOut();
+
+        sessaoAdmin = false;
+
+        mostrarAreaAnalise(false);
+
+        limparResultadoAnalise();
+
+        document.getElementById("login-email").value = "";
+        document.getElementById("login-senha").value = "";
+
+    } catch (erro) {
+        console.error("Erro ao sair do painel:", erro);
+        alert("Não foi possível encerrar a sessão.");
+    }
+}
+
+// Busca os pedidos e seus itens no banco central.
+
+async function carregarPedidosSupabase() {
+
+    // Consulta protegida pela Edge Function
+    const { data, error } = await supabaseClient.functions.invoke(
+        "listar-pedidos-analise"
+    );
+
+    if (error) {
+        console.error("Erro ao consultar Edge Function:", error);
+        throw error;
+    }
+
+    if (!data || !data.sucesso) {
+        throw new Error(
+            data?.erro || "Não foi possível carregar os pedidos."
+        );
+    }
+
+    pedidosCache = (data.pedidos || []).map(p => ({
+
+        id: p.id,
+        idBanco: p.id,
+        numero: p.numero,
+        data: p.data_pedido,
+        total: Number(p.total || 0),
+
+        status: p.status || "",
+        clienteId: p.cliente_id || null,
+        clienteNome: p.cliente_nome || "",
+        clienteTelefone: p.cliente_telefone || "",
+
+        itens: (p.pedido_itens || []).map(i => ({
+            id: i.id,
+            produtoId: i.produto_id || null,
+            produto: i.produto,
+            cor: i.cor,
+            tamanhos: i.grade,
+            grades: Number(i.quantidade_grades || 0),
+            pecasPorGrade: Number(i.pecas_por_grade || 0),
+            quantidadePecas: Number(i.quantidade_pecas || 0),
+            precoUnitario: Number(i.preco_unitario || 0),
+            subtotal: Number(i.subtotal || 0)
+        }))
+    }));
+
+    return pedidosCache;
 }
 
 function fecharAnalise() {
     const painel = document.getElementById("painel-analise");
+
     if (!painel.classList.contains("active")) return;
+
     painel.classList.remove("active");
+
     if (!document.getElementById("cart-sidebar").classList.contains("active") &&
         document.getElementById("modal").style.display !== "block") {
         document.body.style.overflow = "";
@@ -530,29 +854,45 @@ function pedidosNoPeriodo() {
     const inicio = document.getElementById("filtro-inicio").value;
     const fim = document.getElementById("filtro-fim").value;
 
-    return obterPedidos().filter(pedido => {
+    return pedidosCache.filter(pedido => {
         const data = new Date(pedido.data);
-        if (inicio && data < new Date(`${inicio}T00:00:00`)) return false;
-        if (fim && data > new Date(`${fim}T23:59:59`)) return false;
+
+        if (inicio && data < new Date(`${inicio}T00:00:00`)) {
+            return false;
+        }
+
+        if (fim && data > new Date(`${fim}T23:59:59`)) {
+            return false;
+        }
+
         return true;
     });
 }
 
 function agregarProdutos(pedidos) {
-    // Inicializa todos os produtos, inclusive os que ainda não venderam.
-    const mapa = new Map(produtos.map(produto => [produto.nome, {
-        nome: produto.nome,
-        pecas: 0,
-        faturamento: 0
-    }]));
+    const mapa = new Map(produtos.map(produto => [
+        produto.nome,
+        {
+            nome: produto.nome,
+            pecas: 0,
+            faturamento: 0
+        }
+    ]));
 
     pedidos.forEach(pedido => {
         pedido.itens.forEach(item => {
             const nome = item.produto;
+
             if (!mapa.has(nome)) {
-                mapa.set(nome, { nome, pecas: 0, faturamento: 0 });
+                mapa.set(nome, {
+                    nome,
+                    pecas: 0,
+                    faturamento: 0
+                });
             }
+
             const registro = mapa.get(nome);
+
             registro.pecas += Number(item.quantidadePecas || 0);
             registro.faturamento += Number(item.subtotal || 0);
         });
@@ -561,58 +901,359 @@ function agregarProdutos(pedidos) {
     return [...mapa.values()].sort((a, b) => b.pecas - a.pecas);
 }
 
+
 function executarAnalise(tipo) {
     const pedidos = pedidosNoPeriodo();
     const resultado = document.getElementById("resultado-analise");
     const agregados = agregarProdutos(pedidos);
     const periodo = periodoTexto();
 
-    if (pedidos.length === 0) {
+    if (pedidos.length === 0 && tipo !== "queda") {
         resultado.innerHTML = `
             <div class="resultado-vazio">
                 <strong>Nenhuma venda encontrada.</strong>
-                <p>Finalize um pedido pelo catálogo para começar a consultar as vendas.</p>
+                <p>Não existem pedidos no período selecionado.</p>
             </div>`;
         return;
     }
 
-    if (tipo === "mais" || tipo === "menos" || tipo === "mais-periodo" || tipo === "menos-periodo") {
-        const ordenados = tipo.includes("menos")
-            ? [...agregados].sort((a, b) => a.pecas - b.pecas)
-            : agregados;
+    // 1. CAMPEÕES DE VENDA
+    if (tipo === "campeoes") {
+        const campeoes = [...agregados]
+            .filter(item => item.pecas > 0)
+            .sort((a, b) => b.pecas - a.pecas);
 
-        const item = ordenados[0];
-        const titulo = tipo.includes("menos") ? "Produto com menor venda" : "Produto com maior venda";
+        if (!campeoes.length) {
+            resultado.innerHTML = "<p>Nenhuma peça vendida no período.</p>";
+            return;
+        }
+
+        const item = campeoes[0];
+
         resultado.innerHTML = `
             <div class="resultado-destaque">
-                <span>${titulo}</span>
+                <span>Seu campeão de vendas</span>
                 <h3>${item.nome}</h3>
                 <strong>${item.pecas} peças vendidas</strong>
-                <p>Faturamento registrado: ${dinheiro(item.faturamento)}</p>
+                <p>Faturamento: ${dinheiro(item.faturamento)}</p>
                 <small>Período: ${periodo}</small>
+                <p><strong>Orientação:</strong> acompanhe a procura por este produto
+                e avalie manter estoque suficiente para não perder vendas.</p>
             </div>
-            ${renderRanking(agregados)}`;
+            ${renderRanking(campeoes)}`;
         return;
     }
 
-    if (tipo === "estoque") {
-        const item = agregados[0];
+    // 2. PRODUTOS PERDENDO VENDAS
+    if (tipo === "queda") {
+        const intervalo = obterIntervaloComparacao();
+
+        if (!intervalo.valido) {
+            resultado.innerHTML = `
+                <div class="resultado-vazio">
+                    <strong>Período inválido.</strong>
+                    <p>A data inicial não pode ser posterior à data final.</p>
+                </div>`;
+            return;
+        }
+
+        const pedidosAtuais = filtrarPedidosPorDatas(
+            pedidosCache,
+            intervalo.inicio,
+            intervalo.fim
+        );
+
+        const pedidosAnteriores = filtrarPedidosPorDatas(
+            pedidosCache,
+            intervalo.anteriorInicio,
+            intervalo.anteriorFim
+        );
+
+        const vendasAtuais = agregarProdutos(pedidosAtuais);
+        const vendasAnteriores = agregarProdutos(pedidosAnteriores);
+
+        const mapaAnterior = new Map(
+            vendasAnteriores.map(item => [item.nome, item])
+        );
+
+        const emQueda = vendasAtuais
+            .map(item => {
+                const anterior = mapaAnterior.get(item.nome);
+                const pecasAntes = anterior ? anterior.pecas : 0;
+                const diferenca = item.pecas - pecasAntes;
+
+                return {
+                    ...item,
+                    pecasAntes,
+                    diferenca,
+                    percentual: pecasAntes > 0
+                        ? ((diferenca / pecasAntes) * 100)
+                        : null
+                };
+            })
+            .filter(item => item.pecasAntes > 0 && item.diferenca < 0)
+            .sort((a, b) => a.diferenca - b.diferenca);
+
+        if (!pedidosAnteriores.length) {
+            resultado.innerHTML = `
+                <div class="resultado-vazio">
+                    <strong>Não há histórico anterior suficiente.</strong>
+                    <p>Precisamos de vendas no período anterior para identificar
+                    quais produtos estão perdendo vendas.</p>
+                </div>`;
+            return;
+        }
+
+        if (!emQueda.length) {
+            resultado.innerHTML = `
+                <div class="resultado-destaque">
+                    <span>Comparação de vendas</span>
+                    <h3>Nenhuma queda identificada</h3>
+                    <p>Não encontramos produtos com redução de peças vendidas
+                    em relação ao período anterior.</p>
+                </div>`;
+            return;
+        }
+
         resultado.innerHTML = `
             <div class="resultado-destaque">
-                <span>Sugestão inicial de reposição</span>
+                <span>Produtos que merecem atenção</span>
+                <h3>${emQueda.length} produto(s) em queda</h3>
+                <p>Comparação entre os dois períodos de mesma duração.</p>
+                <small>
+                    Atual: ${formatarData(intervalo.inicio)} até ${formatarData(intervalo.fim)}<br>
+                    Anterior: ${formatarData(intervalo.anteriorInicio)} até ${formatarData(intervalo.anteriorFim)}
+                </small>
+            </div>
+            <div class="ranking-produtos">
+                ${emQueda.map(item => `
+                    <div class="ranking-linha">
+                        <span>
+                            <strong>${item.nome}</strong><br>
+                            <small>${item.pecasAntes} para ${item.pecas} peças</small>
+                        </span>
+                        <strong>${item.percentual.toFixed(1).replace(".", ",")}%</strong>
+                    </div>
+                `).join("")}
+            </div>
+            <p><strong>Orientação:</strong> avalie preço, divulgação, procura
+            e disponibilidade desses produtos antes de investir mais neles.</p>`;
+        return;
+    }
+
+    // 3. COMO VENDER MAIS PARA OS CLIENTES
+    if (tipo === "clientes") {
+        const mapaClientes = new Map();
+
+        pedidos.forEach(pedido => {
+            const telefone = pedido.clienteTelefone || "";
+            const nome = pedido.clienteNome || "";
+
+            // Sem telefone ou nome não é possível identificar o cliente.
+            const identificador = telefone || nome;
+
+            if (!identificador) return;
+
+            if (!mapaClientes.has(identificador)) {
+                mapaClientes.set(identificador, {
+                    nome: nome || "Cliente",
+                    pedidos: 0,
+                    faturamento: 0
+                });
+            }
+
+            const cliente = mapaClientes.get(identificador);
+            cliente.pedidos++;
+            cliente.faturamento += Number(pedido.total || 0);
+        });
+
+        const clientes = [...mapaClientes.values()]
+            .sort((a, b) => b.faturamento - a.faturamento);
+
+        if (!clientes.length) {
+            resultado.innerHTML = `
+                <div class="resultado-vazio">
+                    <strong>Dados dos clientes não disponíveis.</strong>
+                    <p>Precisamos carregar nome e telefone dos clientes
+                    junto com os pedidos para gerar essa análise.</p>
+                </div>`;
+            return;
+        }
+
+        const recorrentes = clientes.filter(cliente => cliente.pedidos > 1);
+        const faturamentoClientes = clientes.reduce(
+            (total, cliente) => total + cliente.faturamento, 0
+        );
+
+        resultado.innerHTML = `
+            <div class="resultado-destaque">
+                <span>Oportunidade de relacionamento</span>
+                <h3>${clientes.length} clientes identificados</h3>
+                <strong>${recorrentes.length} clientes fizeram mais de um pedido</strong>
+                <p>Faturamento desses clientes: ${dinheiro(faturamentoClientes)}</p>
+                <small>Período: ${periodo}</small>
+            </div>
+            <p><strong>O que fazer:</strong> priorize o relacionamento com quem
+            já comprou mais de uma vez. Apresente novidades, reposições e
+            ofertas relacionadas aos produtos que costumam comprar.</p>
+            <div class="ranking-produtos">
+                <h4>Clientes com maior faturamento</h4>
+                ${clientes.slice(0, 5).map(cliente => `
+                    <div class="ranking-linha">
+                        <span>${cliente.nome} (${cliente.pedidos} pedidos)</span>
+                        <strong>${dinheiro(cliente.faturamento)}</strong>
+                    </div>
+                `).join("")}
+            </div>`;
+        return;
+    }
+
+    // 4. ONDE INVESTIR
+    if (tipo === "investimento") {
+        const maisVendidos = agregados
+            .filter(item => item.pecas > 0)
+            .sort((a, b) => b.pecas - a.pecas);
+
+        if (!maisVendidos.length) {
+            resultado.innerHTML = "<p>Não há vendas suficientes para sugerir investimentos.</p>";
+            return;
+        }
+
+        const item = maisVendidos[0];
+
+        resultado.innerHTML = `
+            <div class="resultado-destaque">
+                <span>Principal candidato a investimento</span>
                 <h3>${item.nome}</h3>
                 <strong>${item.pecas} peças vendidas</strong>
-                <p>É o produto com maior saída entre os pedidos finalizados no período selecionado.</p>
-                <small>Recomendação: avalie aumentar a reposição deste modelo, considerando também seu estoque atual, custo e margem.</small>
+                <p>Faturamento: ${dinheiro(item.faturamento)}</p>
+                <small>Período: ${periodo}</small>
             </div>
-            ${renderRanking(agregados)}`;
+            <p>Este produto apresentou a maior saída no período analisado.</p>
+            <p><strong>Antes de aumentar a compra ou produção:</strong>
+            confira o estoque disponível, o custo, a margem de lucro e
+            a velocidade de reposição.</p>
+            <p><em>Importante: esta é uma indicação baseada nas vendas.
+            O painel ainda não está cruzando esses dados com o estoque atual.</em></p>
+            ${renderRanking(maisVendidos)}`;
+        return;
     }
+
+    // 5. O QUE FAZER AGORA
+    if (tipo === "recomendacoes") {
+        const vendidos = agregados
+            .filter(item => item.pecas > 0)
+            .sort((a, b) => b.pecas - a.pecas);
+
+        const totalPecas = vendidos.reduce(
+            (total, item) => total + item.pecas, 0
+        );
+
+        const totalFaturamento = vendidos.reduce(
+            (total, item) => total + item.faturamento, 0
+        );
+
+        const totalPedidos = pedidos.length;
+        const campeao = vendidos[0];
+
+        resultado.innerHTML = `
+            <div class="resultado-destaque">
+                <span>Resumo do negócio</span>
+                <h3>Seu panorama de vendas</h3>
+                <strong>${totalPecas} peças vendidas</strong>
+                <p>Faturamento: ${dinheiro(totalFaturamento)}</p>
+                <p>Pedidos: ${totalPedidos}</p>
+                <small>Período: ${periodo}</small>
+            </div>
+            <div class="ranking-produtos">
+                <h4>Minhas recomendações</h4>
+                ${campeao ? `
+                    <div class="ranking-linha">
+                        <span>1. Acompanhe o campeão: ${campeao.nome}</span>
+                        <strong>${campeao.pecas} peças</strong>
+                    </div>` : ""}
+                <div class="ranking-linha">
+                    <span>2. Trabalhe a recompra dos clientes existentes.</span>
+                </div>
+                <div class="ranking-linha">
+                    <span>3. Confira o estoque dos produtos mais vendidos.</span>
+                </div>
+                <div class="ranking-linha">
+                    <span>4. Analise os produtos com queda de vendas.</span>
+                </div>
+                <div class="ranking-linha">
+                    <span>5. Registre os custos para acompanhar a margem de lucro.</span>
+                </div>
+            </div>`;
+        return;
+    }
+}
+
+function dataSemHorario(valor) {
+    const partes = String(valor).substring(0, 10).split("-");
+
+    if (partes.length !== 3) return null;
+
+    return new Date(
+        Number(partes[0]),
+        Number(partes[1]) - 1,
+        Number(partes[2])
+    );
+}
+
+function filtrarPedidosPorDatas(pedidos, inicio, fim) {
+    return pedidos.filter(pedido => {
+        const data = dataSemHorario(pedido.data);
+
+        if (!data) return false;
+
+        return data >= inicio && data <= fim;
+    });
+}
+
+function obterIntervaloComparacao() {
+    const inicioInput = document.getElementById("filtro-inicio").value;
+    const fimInput = document.getElementById("filtro-fim").value;
+
+    const hoje = new Date();
+    hoje.setHours(0, 0, 0, 0);
+
+    let fim = fimInput ? dataSemHorario(fimInput) : hoje;
+    let inicio = inicioInput
+        ? dataSemHorario(inicioInput)
+        : new Date(fim);
+
+    if (!inicioInput) {
+        inicio.setDate(inicio.getDate() - 29);
+    }
+
+    if (!fim || !inicio || inicio > fim) {
+        return { valido: false };
+    }
+
+    const dias = Math.round((fim - inicio) / 86400000) + 1;
+
+    const anteriorFim = new Date(inicio);
+    anteriorFim.setDate(anteriorFim.getDate() - 1);
+
+    const anteriorInicio = new Date(anteriorFim);
+    anteriorInicio.setDate(anteriorInicio.getDate() - dias + 1);
+
+    return {
+        valido: true,
+        inicio,
+        fim,
+        anteriorInicio,
+        anteriorFim
+    };
 }
 
 function periodoTexto() {
     const inicio = document.getElementById("filtro-inicio").value;
     const fim = document.getElementById("filtro-fim").value;
+
     if (!inicio && !fim) return "Todo o histórico";
+
     return `${inicio ? formatarData(inicio) : "início"} até ${fim ? formatarData(fim) : "hoje"}`;
 }
 
@@ -623,6 +1264,7 @@ function formatarData(valor) {
 
 function renderRanking(itens) {
     if (!itens.length) return "";
+
     return `
         <div class="ranking-produtos">
             <h4>Desempenho dos produtos</h4>
@@ -634,63 +1276,274 @@ function renderRanking(itens) {
         </div>`;
 }
 
-function atualizarListaPedidos() {
-    const pedidos = obterPedidos().sort((a, b) => new Date(b.data) - new Date(a.data));
-    const container = document.getElementById("lista-pedidos");
-    document.getElementById("total-pedidos-local").textContent = `${pedidos.length} pedidos registrados neste dispositivo`;
+// ================================
+// LISTAGEM DE PEDIDOS DO SUPABASE
+// ================================
 
-    if (!pedidos.length) {
-        container.innerHTML = `<p class="analise-instrucao">Ainda não existem pedidos registrados neste dispositivo.</p>`;
+async function atualizarListaPedidos() {
+    const container = document.getElementById("lista-pedidos");
+    const total = document.getElementById("total-pedidos-local");
+
+    if (!sessaoAdmin) {
+        container.innerHTML = "";
+        total.textContent = "Aguardando login";
         return;
     }
 
-    container.innerHTML = pedidos.map(pedido => `
-        <article class="pedido-registro">
-            <div class="pedido-registro-topo">
-                <strong>Pedido #${pedido.numero}</strong>
-                <span class="pedido-concluido">Venda concluída</span>
-            </div>
-            <small>${new Date(pedido.data).toLocaleString("pt-BR")}</small>
-            <p>${pedido.itens.map(item => `${item.produto} (${item.quantidadePecas} peças)`).join(" • ")}</p>
-            <strong>${dinheiro(pedido.total)}</strong>
-        </article>`).join("");
+    container.innerHTML =
+        `<p class="analise-instrucao">Carregando pedidos do banco de dados...</p>`;
+
+    try {
+        await carregarPedidosSupabase();
+
+        const pedidos = [...pedidosCache].sort(
+            (a, b) => new Date(b.data) - new Date(a.data)
+        );
+
+        total.textContent = `${pedidos.length} pedidos registrados no banco de dados`;
+
+        if (!pedidos.length) {
+            container.innerHTML =
+                `<p class="analise-instrucao">Ainda não existem pedidos registrados no banco.</p>`;
+            return;
+        }
+
+        container.innerHTML = pedidos.map(pedido => `
+            <article class="pedido-registro">
+                <div class="pedido-registro-topo">
+                    <strong>Pedido #${pedido.numero}</strong>
+                    <span class="pedido-concluido">Venda concluída</span>
+                </div>
+                <small>${new Date(pedido.data).toLocaleString("pt-BR")}</small>
+                <p>
+                    ${pedido.itens.map(item =>
+                        `${item.produto} — ${item.cor || "Cor não informada"} (${item.quantidadePecas} peças)`
+                    ).join(" • ")}
+                </p>
+                <strong>${dinheiro(pedido.total)}</strong>
+            </article>
+        `).join("");
+
+    } catch (erro) {
+        console.error("Erro ao carregar pedidos:", erro);
+
+        total.textContent = "Erro na consulta";
+
+        container.innerHTML = `
+            <div class="resultado-vazio">
+                <strong>Não foi possível consultar os pedidos.</strong>
+                <p>Verifique sua conexão, seu login e as permissões do Supabase.</p>
+            </div>`;
+    }
 }
 
+// ================================
+// EXPORTAR BACKUP
+// ================================
+
 function exportarPedidos() {
+    if (!sessaoAdmin) {
+        alert("Entre no painel administrativo para exportar os pedidos.");
+        return;
+    }
+
     const dados = obterPedidos();
-    const blob = new Blob([JSON.stringify(dados, null, 2)], { type: "application/json" });
+
+    const blob = new Blob(
+        [JSON.stringify(dados, null, 2)],
+        { type: "application/json" }
+    );
+
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
+
     link.href = url;
     link.download = `joker-jeans-pedidos-${new Date().toISOString().slice(0, 10)}.json`;
+
     link.click();
+
     URL.revokeObjectURL(url);
 }
 
-function importarPedidos(event) {
+// ================================
+// IMPORTAR BACKUP PARA O SUPABASE
+// ================================
+
+async function importarPedidos(event) {
     const arquivo = event.target.files[0];
+
     if (!arquivo) return;
 
-    const leitor = new FileReader();
-    leitor.onload = () => {
-        try {
-            const importados = JSON.parse(leitor.result);
-            if (!Array.isArray(importados)) throw new Error("Formato inválido");
-            const atuais = obterPedidos();
-            const mapa = new Map(atuais.map(p => [p.id, p]));
-            importados.forEach(p => {
-                if (p && p.id && Array.isArray(p.itens)) mapa.set(p.id, p);
-            });
-            if (salvarPedidos([...mapa.values()])) {
-                atualizarListaPedidos();
-                alert("Backup importado. Os pedidos foram mesclados com os registros existentes.");
-            }
-        } catch (erro) {
-            alert("Não foi possível importar. Selecione um backup JSON válido da Joker Jeans.");
-        }
+    if (!sessaoAdmin) {
+        alert("Entre no painel administrativo para importar pedidos.");
         event.target.value = "";
-    };
-    leitor.readAsText(arquivo);
+        return;
+    }
+
+    try {
+        const texto = await arquivo.text();
+        const importados = JSON.parse(texto);
+
+        if (!Array.isArray(importados)) {
+            throw new Error("Formato inválido.");
+        }
+
+        await carregarPedidosSupabase();
+
+        const numerosExistentes = new Set(
+            pedidosCache.map(p => String(p.numero))
+        );
+
+        let importadosComSucesso = 0;
+        let ignorados = 0;
+
+        for (const pedido of importados) {
+            if (!pedido || !Array.isArray(pedido.itens) || pedido.itens.length === 0) {
+                ignorados++;
+                continue;
+            }
+
+            const numero = String(pedido.numero || pedido.id || "");
+
+            if (!numero || numerosExistentes.has(numero)) {
+                ignorados++;
+                continue;
+            }
+
+            const novoPedido = {
+                numero,
+                data: pedido.data || pedido.data_pedido || new Date().toISOString(),
+                total: Number(pedido.total || 0),
+                itens: pedido.itens.map(item => ({
+                    produto: item.produto || item.nome || "Produto não identificado",
+                    cor: item.cor || "Não informada",
+                    tamanhos: item.tamanhos || item.grade || "",
+                    grades: Number(item.grades || item.quantidade_grades || 0),
+                    pecasPorGrade: Number(item.pecasPorGrade || item.pecas_por_grade || 0),
+                    quantidadePecas: Number(item.quantidadePecas || item.quantidade_pecas || 0),
+                    precoUnitario: Number(item.precoUnitario || item.preco_unitario || 0),
+                    subtotal: Number(item.subtotal || 0)
+                }))
+            };
+
+            if (!novoPedido.total) {
+                novoPedido.total = novoPedido.itens.reduce(
+                    (soma, item) => soma + item.subtotal,
+                    0
+                );
+            }
+
+            await registrarPedidoNoSupabase(novoPedido);
+
+            numerosExistentes.add(numero);
+            importadosComSucesso++;
+        }
+
+        await atualizarListaPedidos();
+        limparResultadoAnalise();
+
+        alert(
+            `Importação concluída!\n\n` +
+            `Pedidos importados: ${importadosComSucesso}\n` +
+            `Pedidos ignorados: ${ignorados}`
+        );
+
+    } catch (erro) {
+        console.error("Erro na importação:", erro);
+
+        alert(
+            "Não foi possível importar o backup.\n" +
+            "Verifique o arquivo e as permissões do Supabase."
+        );
+
+    } finally {
+        event.target.value = "";
+    }
 }
 
-init();
+// ================================
+// INICIALIZAÇÃO
+// ================================
+
+const loginForm = document.getElementById("login-form");
+
+if (loginForm) {
+    loginForm.addEventListener(
+        "submit",
+        entrarPainelAnalise
+    );
+}
+
+const btnSair = document.getElementById("btn-sair-analise");
+
+if (btnSair) {
+    btnSair.addEventListener(
+        "click",
+        sairPainelAnalise
+    );
+}
+
+async function carregarProdutos() {
+    const grid = document.getElementById("produtos-grid");
+
+    try {
+        grid.innerHTML = "<p>Carregando produtos...</p>";
+
+        const { data, error } = await supabaseClient
+            .from("produtos")
+            .select(`
+                id,
+                codigo,
+                nome,
+                descricao,
+                categoria,
+                preco_venda,
+                midias,
+                tamanhos,
+                grades_maximas
+            `)
+            .eq("ativo", true)
+            .order("codigo");
+
+        if (error) throw error;
+
+        produtos = data.map(item => ({
+            produtoId: item.id,
+            codigo: item.codigo,
+            nome: item.nome,
+            descricao: item.descricao,
+            categoria: item.categoria,
+            preco: Number(item.preco_venda).toLocaleString("pt-BR", {
+                style: "currency",
+                currency: "BRL"
+            }),
+            precoNumerico: Number(item.preco_venda),
+            midias: item.midias || [],
+            tamanhos: item.tamanhos,
+            grades: Array.from(
+                { length: item.grades_maximas },
+                (_, i) => `${i + 1}`
+            )
+        }));
+
+        renderProdutos();
+
+    } catch (erro) {
+        console.error("Erro ao carregar produtos:", erro);
+
+        grid.innerHTML = `
+            <p>Não foi possível carregar os produtos.
+            Tente novamente mais tarde.</p>
+        `;
+    }
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => {
+        console.log("DOM carregado. Iniciando catálogo...");
+        init();
+    });
+} else {
+    console.log("Iniciando catálogo...");
+    init();
+}

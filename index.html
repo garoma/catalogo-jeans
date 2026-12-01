@@ -6,6 +6,7 @@
     <meta name="theme-color" content="#ffffff">
     <title>Joker Jeans | Atacado</title>
     <link rel="stylesheet" href="css/style.css">
+<style>[hidden]{display:none !important}</style>
 </head>
 <body>
     <header class="topo">
@@ -63,23 +64,65 @@
         </div>
         <div class="cart-items" id="cart-items"><p class="cart-empty">Seu pedido está vazio.</p></div>
         <div class="cart-footer">
+            <div class="dados-cliente">
+                <h4>Identificação do comprador</h4>
+
+                <label for="cliente-nome">Nome completo</label>
+                <input
+                    type="text"
+                    id="cliente-nome"
+                    placeholder="Digite seu nome"
+                    autocomplete="name"
+                    required
+                >
+
+                <label for="cliente-telefone">WhatsApp com DDD</label>
+                <input
+                    type="tel"
+                    id="cliente-telefone"
+                    placeholder="Ex.: 81999999999"
+                    autocomplete="tel"
+                    required
+                >
+            </div>            
             <div class="cart-total"><span>Total do pedido</span><strong id="cart-total">R$ 0,00</strong></div>
-            <button class="btn-finalizar" onclick="finalizarPedido()">Finalizar pelo WhatsApp</button>
+            <button
+                id="btn-finalizar-pedido"
+                class="btn-finalizar"
+                onclick="finalizarPedido()"
+            >
+                Finalizar pelo WhatsApp
+            </button>
         </div>
     </aside>
 
-    <!-- PAINEL LOCAL DE ANÁLISE -->
+    <!-- PAINEL DE ANÁLISE COM ACESSO AUTENTICADO -->
     <div class="painel-analise" id="painel-analise">
         <div class="analise-cabecalho">
             <div>
                 <span class="analise-etiqueta">JOKER JEANS</span>
-                <h2>Análise de vendas</h2>
-                <p>Consultas sobre os pedidos deste dispositivo.</p>
+                <h2>Consultor de Negócios</h2>
+                <p>Inteligência comercial para entender suas vendas e melhorar seus resultados.</p>                
             </div>
-            <button class="analise-fechar" onclick="fecharAnalise()" aria-label="Fechar">×</button>
+            <div style="display:flex;gap:8px;align-items:center"><button id="btn-sair-analise" class="btn-exportar" onclick="sairPainelAnalise()" hidden>Sair</button><button class="analise-fechar" onclick="fecharAnalise()" aria-label="Fechar">×</button></div>
         </div>
 
-        <div class="analise-conteudo">
+        <section id="login-analise" style="padding:24px;max-width:440px;margin:24px auto;background:#fff;border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,.08)">
+            <h3 style="margin-top:0">Acesso restrito</h3>
+            <p>Entre com seu usuário e senha para consultar as vendas.</p>
+            <form onsubmit="entrarPainelAnalise(event)">
+                <label style="display:block;margin:12px 0">Usuário
+                    <input id="login-email" type="text" autocomplete="username" required style="display:block;width:100%;padding:12px;box-sizing:border-box;margin-top:5px">
+                </label>
+                <label style="display:block;margin:12px 0">Senha
+                    <input id="login-senha" type="password" autocomplete="current-password" required style="display:block;width:100%;padding:12px;box-sizing:border-box;margin-top:5px">
+                </label>
+                <button id="btn-entrar-analise" type="submit" class="btn-finalizar" style="width:100%">Entrar</button>
+                <p id="login-mensagem" role="alert" style="color:#b42318"></p>
+            </form>
+        </section>
+
+        <div class="analise-conteudo" hidden>
             <section class="filtros-periodo">
                 <h3>Período da análise</h3>
                 <div class="filtros-campos">
@@ -90,12 +133,32 @@
             </section>
 
             <section class="perguntas-analise">
-                <h3>Perguntas disponíveis</h3>
-                <button onclick="executarAnalise('menos')"><span>1</span> Qual produto vende menos?</button>
-                <button onclick="executarAnalise('mais')"><span>2</span> Qual produto vende mais?</button>
-                <button onclick="executarAnalise('mais-periodo')"><span>3</span> Qual produto vende mais neste período?</button>
-                <button onclick="executarAnalise('menos-periodo')"><span>4</span> Qual produto vende menos neste período?</button>
-                <button onclick="executarAnalise('estoque')"><span>5</span> Em qual produto devo investir mais estoque?</button>
+                <h3>O que você gostaria de descobrir?</h3>
+
+                <button onclick="executarAnalise('campeoes')">
+                    <span>1</span>
+                    Quais produtos são meus campeões de venda?
+                </button>
+
+                <button onclick="executarAnalise('queda')">
+                    <span>2</span>
+                    Quais produtos estão perdendo vendas?
+                </button>
+
+                <button onclick="executarAnalise('clientes')">
+                    <span>3</span>
+                    Como posso vender mais para meus clientes?
+                </button>
+
+                <button onclick="executarAnalise('investimento')">
+                    <span>4</span>
+                    Onde devo investir para aumentar minhas vendas?
+                </button>
+
+                <button onclick="executarAnalise('recomendacoes')">
+                    <span>5</span>
+                    O que devo fazer agora para melhorar meus resultados?
+                </button>
             </section>
 
             <section class="resultado-analise-area">
@@ -127,6 +190,6 @@
         <a href="https://wa.me/5581991257099"><span>💬</span>Contato</a>
     </nav>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/script.js"></script>
 </body>
-</html>
