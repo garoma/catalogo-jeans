@@ -167,3 +167,507 @@ button { cursor: pointer; }
     margin-bottom: 2px;
     line-height: 1.2;
 }
+
+
+/* CATEGORIAS DO CONSULTOR */
+.perguntas-analise details {
+    margin: 12px 0;
+    padding: 14px;
+    border: 1px solid #e5e5e5;
+    border-radius: 10px;
+    background: #fff;
+}
+
+.perguntas-analise summary {
+    cursor: pointer;
+    font-weight: 700;
+    padding: 8px 4px;
+    color: #333;
+}
+
+.perguntas-analise details button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    text-align: left;
+    margin-top: 8px;
+    padding: 12px;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    background: #fafafa;
+    cursor: pointer;
+}
+
+.perguntas-analise details button:hover {
+    background: #f0f0f0;
+}
+
+.perguntas-analise details button span {
+    min-width: 25px;
+    height: 25px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #222;
+    color: white;
+    font-size: 12px;
+}
+
+.resultado-destaque {
+    padding: 20px;
+    border-radius: 12px;
+    background: #f7f7f7;
+    margin-bottom: 16px;
+}
+
+.resultado-destaque h3 {
+    font-size: 25px;
+    margin: 10px 0;
+}
+
+.ranking-linha {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.ranking-linha strong {
+    text-align: right;
+}
+
+
+/* =========================================
+   LOGIN E GESTÃO DE PEDIDOS
+   CSS EXCLUSIVO
+========================================= */
+
+.painel-gestao-pedidos {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    overflow-y: auto;
+    background: #f4f5f7;
+    padding: 20px;
+    box-sizing: border-box;
+    flex-direction: column;
+}
+
+.painel-gestao-pedidos.active {
+    display: flex;
+}
+
+/* Cabeçalho */
+
+.gestao-pedidos-cabecalho {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 18px 22px;
+    background: #171717;
+    color: white;
+    border-radius: 12px;
+}
+
+.gestao-pedidos-cabecalho h2 {
+    margin: 6px 0;
+}
+
+.gestao-pedidos-cabecalho p {
+    margin: 5px 0 0;
+    color: #ccc;
+}
+
+.gestao-pedidos-etiqueta {
+    color: #e6b800;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.gestao-pedidos-fechar {
+    background: transparent;
+    border: none;
+    color: white;
+    font-size: 32px;
+    cursor: pointer;
+}
+
+/* LOGIN */
+
+.login-gestao-pedidos {
+    width: 100%;
+    max-width: 440px;
+    margin: 35px auto;
+    padding: 25px;
+    background: white;
+    border-radius: 14px;
+    box-shadow: 0 4px 20px rgba(0,0,0,.08);
+    box-sizing: border-box;
+}
+
+.login-gestao-pedidos h3 {
+    margin-top: 0;
+    color: #222;
+}
+
+.login-gestao-pedidos > p {
+    color: #666;
+    line-height: 1.5;
+}
+
+.login-gestao-pedidos label {
+    display: block;
+    margin: 16px 0;
+    font-weight: 600;
+    color: #333;
+}
+
+.login-gestao-pedidos input {
+    display: block;
+    width: 100%;
+    padding: 13px;
+    margin-top: 7px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    box-sizing: border-box;
+    font-size: 16px;
+}
+
+.login-gestao-pedidos input:focus {
+    outline: none;
+    border-color: #171717;
+}
+
+.login-gestao-pedidos button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 10px;
+    background: #171717;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.login-gestao-pedidos button:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+#login-gestao-mensagem {
+    color: #b42318;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* Conteúdo protegido */
+
+.gestao-pedidos-conteudo {
+    width: 100%;
+    max-width: 1100px;
+    margin: 25px auto;
+    box-sizing: border-box;
+}
+
+/* Respeita o atributo hidden mesmo com display definido */
+#painel-gestao-pedidos [hidden] {
+    display: none !important;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 650px) {
+
+    .painel-gestao-pedidos {
+        padding: 12px;
+    }
+
+    .gestao-pedidos-cabecalho {
+        padding: 15px;
+    }
+
+    .gestao-pedidos-cabecalho h2 {
+        font-size: 20px;
+    }
+
+    .login-gestao-pedidos {
+        margin: 22px auto;
+        padding: 20px;
+    }
+}
+
+@media (min-width: 651px) and (max-width: 1024px) {
+
+    .painel-gestao-pedidos {
+        padding: 18px;
+    }
+
+    .login-gestao-pedidos {
+        max-width: 480px;
+    }
+}
+
+
+/* =========================================
+   GESTÃO DE PEDIDOS - JOKER JEANS
+========================================= */
+
+#painel-gestao-pedidos {
+    background: #f4f5f7;
+    color: #252525;
+}
+
+/* Área principal */
+#painel-gestao-pedidos .gestao-pedidos-conteudo {
+    width: 100%;
+    max-width: 1250px;
+    margin: 28px auto;
+    padding: 0 24px 40px;
+    box-sizing: border-box;
+}
+
+/* Container de consulta */
+#painel-gestao-pedidos .gestao-pedidos-local {
+    background: #fff;
+    padding: 28px;
+    border-radius: 16px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.06);
+}
+
+#painel-gestao-pedidos .gestao-pedidos-local h3 {
+    font-size: 23px;
+    margin: 0 0 20px;
+    color: #191919;
+}
+
+/* Pesquisa */
+#painel-gestao-pedidos #filtro-pedidos {
+    width: 100%;
+    height: 48px;
+    padding: 0 16px;
+    border: 1px solid #ddd;
+    border-radius: 9px;
+    font-size: 15px;
+    outline: none;
+    box-sizing: border-box;
+    margin-bottom: 24px;
+}
+
+#painel-gestao-pedidos #filtro-pedidos:focus {
+    border-color: #e5b900;
+    box-shadow: 0 0 0 3px rgba(229,185,0,0.13);
+}
+
+/* Indicadores */
+#painel-gestao-pedidos .resumo-pedidos {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 28px;
+}
+
+#painel-gestao-pedidos .resumo-pedidos p {
+    margin: 0;
+    padding: 22px;
+    border-radius: 12px;
+    background: #f8f8f8;
+    border: 1px solid #ededed;
+    font-size: 14px;
+    color: #555;
+}
+
+#painel-gestao-pedidos .resumo-pedidos strong {
+    display: block;
+    font-size: 30px;
+    margin-top: 8px;
+    color: #171717;
+}
+
+/* Lista de pedidos */
+#painel-gestao-pedidos #lista-gestao-pedidos {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* Cartão individual */
+#painel-gestao-pedidos .pedido-registro {
+    background: #fff;
+    border: 1px solid #e8e8e8;
+    border-radius: 13px;
+    padding: 22px;
+    transition: box-shadow 0.2s, transform 0.2s;
+}
+
+#painel-gestao-pedidos .pedido-registro:hover {
+    box-shadow: 0 5px 18px rgba(0,0,0,0.07);
+    transform: translateY(-2px);
+}
+
+/* Cabeçalho do pedido */
+#painel-gestao-pedidos .pedido-registro-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #eee;
+    margin-bottom: 15px;
+}
+
+#painel-gestao-pedidos .pedido-registro-topo strong {
+    font-size: 18px;
+    color: #171717;
+}
+
+#painel-gestao-pedidos .pedido-registro-topo span {
+    background: #fff5cc;
+    color: #795d00;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* Informações */
+#painel-gestao-pedidos .pedido-registro small {
+    display: block;
+    color: #888;
+    margin-bottom: 14px;
+}
+
+#painel-gestao-pedidos .pedido-registro p {
+    margin: 9px 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #555;
+}
+
+#painel-gestao-pedidos .pedido-registro p strong {
+    color: #222;
+}
+
+#painel-gestao-pedidos .pedido-registro > strong {
+    display: block;
+    font-size: 21px;
+    color: #171717;
+    margin-top: 17px;
+}
+
+/* Botões */
+#painel-gestao-pedidos .acoes-pedido {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+#painel-gestao-pedidos .acoes-pedido button {
+    border: none;
+    border-radius: 8px;
+    padding: 11px 18px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+#painel-gestao-pedidos .acoes-pedido button:first-child {
+    background: #198754;
+    color: white;
+}
+
+#painel-gestao-pedidos .acoes-pedido button:first-child:hover {
+    background: #146c43;
+}
+
+#painel-gestao-pedidos .acoes-pedido button:last-child {
+    background: #fff;
+    color: #c0392b;
+    border: 1px solid #e0b4b0;
+}
+
+#painel-gestao-pedidos .acoes-pedido button:last-child:hover {
+    background: #fff0ee;
+}
+
+/* Nenhum pedido */
+#painel-gestao-pedidos .gestao-pedidos-vazio {
+    text-align: center;
+    padding: 35px 15px;
+    color: #777;
+    background: #f8f8f8;
+    border-radius: 10px;
+}
+
+/* =========================================
+   RESPONSIVIDADE
+========================================= */
+
+@media (max-width: 650px) {
+
+    #painel-gestao-pedidos .gestao-pedidos-conteudo {
+        padding: 0 12px 25px;
+        margin-top: 15px;
+    }
+
+    #painel-gestao-pedidos .gestao-pedidos-local {
+        padding: 17px;
+        border-radius: 12px;
+    }
+
+    #painel-gestao-pedidos .gestao-pedidos-local h3 {
+        font-size: 20px;
+    }
+
+    #painel-gestao-pedidos .resumo-pedidos {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    #painel-gestao-pedidos .resumo-pedidos p {
+        padding: 15px;
+    }
+
+    #painel-gestao-pedidos .resumo-pedidos strong {
+        font-size: 25px;
+    }
+
+    #painel-gestao-pedidos .pedido-registro {
+        padding: 16px;
+    }
+
+    #painel-gestao-pedidos .pedido-registro-topo {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    #painel-gestao-pedidos .acoes-pedido {
+        flex-direction: column;
+    }
+
+    #painel-gestao-pedidos .acoes-pedido button {
+        width: 100%;
+        min-height: 44px;
+    }
+}
+
+@media (min-width: 651px) and (max-width: 1024px) {
+
+    #painel-gestao-pedidos .gestao-pedidos-conteudo {
+        padding: 0 18px 30px;
+    }
+
+    #painel-gestao-pedidos .resumo-pedidos {
+        gap: 12px;
+    }
+}

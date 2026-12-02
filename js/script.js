@@ -15,6 +15,7 @@ const supabaseClient = window.supabase.createClient(
 // const SENHA_ANALISE = "maria1010";
 let produtos = [];
 let sessaoAdmin = false;
+let abrirGestaoAposLogin = false;
 
 // PRODUTOS
 // const produtos = [
@@ -349,7 +350,6 @@ function openModal(index) {
     const quantidade = pecasPorGrade(produto);
     document.getElementById("modal-info").innerHTML = `
         <h2>${produto.nome}</h2>
-        <p>${produto.descricao}</p>
         <div class="info-grade"><strong>Numeração:</strong> ${produto.tamanhos}<br><strong>Grade:</strong> ${quantidade} peças</div>
         <div class="preco">${produto.preco}<small>/ peça</small></div>
         <div class="tamanho-select">
@@ -682,12 +682,55 @@ function irParaCategorias() {
 // ================================
 
 async function abrirAnalise() {
-    document.getElementById("painel-analise").classList.add("active");
+
+    const painel = document.getElementById("painel-analise");
+
+    painel.classList.add("active");
+
     document.body.style.overflow = "hidden";
 
     limparResultadoAnalise();
 
-    const logado = sessionStorage.getItem("joker_admin_logado") === "true";
+    let logado = false;
+
+    try {
+        // Verifica sessão real do Supabase
+        const { data, error } =
+            await supabaseClient.auth.getSession();
+
+        if (!error && data.session) {
+
+            // Confirma novamente a autorização administrativa
+            const { data: resultado, error: erroFuncao } =
+                await supabaseClient.functions.invoke(
+                    "listar-pedidos-analise"
+                );
+
+            logado = !erroFuncao && resultado?.sucesso === true;
+        }
+
+        if (!logado) {
+            sessionStorage.removeItem("joker_admin_logado");
+            sessaoAdmin = false;
+
+            // Se havia sessão, mas não era administrador, encerra.
+            if (data?.session) {
+                await supabaseClient.auth.signOut();
+            }
+
+        } else {
+            sessaoAdmin = true;
+            sessionStorage.setItem("joker_admin_logado", "true");
+        }
+
+    } catch (erro) {
+        console.error("Erro ao validar sessão administrativa:", erro);
+
+        logado = false;
+        sessaoAdmin = false;
+
+        sessionStorage.removeItem("joker_admin_logado");
+    }
 
     mostrarAreaAnalise(logado);
 
@@ -706,7 +749,6 @@ function mostrarAreaAnalise(logado) {
         btnSair.hidden = !logado;
     }
 }
-
 
 async function entrarPainelAnalise(event) {
     event.preventDefault();
@@ -730,7 +772,7 @@ async function entrarPainelAnalise(event) {
             return;
         }
 
-        // 2. Verificar autorização administrativa na Edge Function
+        // 2. Verificar autorização administrativa
         const { data: resultado, error: erroFuncao } =
             await supabaseClient.functions.invoke(
                 "listar-pedidos-analise"
@@ -739,19 +781,39 @@ async function entrarPainelAnalise(event) {
         if (erroFuncao || !resultado?.sucesso) {
             await supabaseClient.auth.signOut();
 
+            sessaoAdmin = false;
+            sessionStorage.removeItem("joker_admin_logado");
+
             mensagem.textContent =
                 "Usuário autenticado, mas sem autorização administrativa.";
 
             return;
         }
 
-        // 3. Acesso autorizado
+        // 3. Acesso administrativo autorizado
         sessaoAdmin = true;
+
+        sessionStorage.setItem("joker_admin_logado", "true");
 
         mensagem.textContent = "";
 
         mostrarAreaAnalise(true);
 
+        // 4. Se o login foi solicitado pela Gestão de Pedidos,
+        // abre essa tela automaticamente.
+        if (abrirGestaoAposLogin) {
+
+            abrirGestaoAposLogin = false;
+
+            document.getElementById("painel-analise")
+                .classList.remove("active");
+
+            await abrirGestaoPedidos();
+
+            return;
+        }
+
+        // 5. Login normal: permanece na Análise
         await atualizarListaPedidos();
 
     } catch (erro) {
@@ -761,7 +823,6 @@ async function entrarPainelAnalise(event) {
             "Não foi possível acessar o painel. Tente novamente.";
     }
 }
-
 
 async function sairPainelAnalise() {
     try {
@@ -781,6 +842,287 @@ async function sairPainelAnalise() {
         alert("Não foi possível encerrar a sessão.");
     }
 }
+
+
+// ================================
+// GESTÃO DE PEDIDOS
+// ================================
+
+async function abrirGestaoPedidos() {
+
+    const painel = document.getElementById("painel-gestao-pedidos");
+    const login = document.getElementById("login-gestao-pedidos");
+    const conteudo = document.getElementById("conteudo-gestao-pedidos");
+
+    painel.classList.add("active");
+    document.body.style.overflow = "hidden";
+
+    // Por segurança, começa escondendo os pedidos.
+    conteudo.hidden = true;
+    login.hidden = false;
+
+    const { data, error } =
+        await supabaseClient.auth.getSession();
+
+    if (error || !data.session) {
+        sessaoAdmin = false;
+        login.querySelector("form").reset();
+        return;
+    }
+
+    try {
+        // Confirma se a sessão pertence a um administrador ativo.
+        const { data: resultado, error: erroFuncao } =
+            await supabaseClient.functions.invoke(
+                "listar-pedidos-analise"
+            );
+
+        if (erroFuncao || !resultado?.sucesso) {
+            await supabaseClient.auth.signOut();
+            sessaoAdmin = false;
+            return;
+        }
+
+        // Administrador já autenticado.
+        sessaoAdmin = true;
+
+        await carregarGestaoPedidos();
+
+        login.hidden = true;
+        conteudo.hidden = false;
+
+    } catch (erro) {
+        console.error("Erro ao abrir Gestão de Pedidos:", erro);
+
+        alert("Não foi possível carregar os pedidos.");
+    }
+}
+
+async function entrarGestaoPedidos(event) {
+
+    event.preventDefault();
+
+    const email = document.getElementById("login-gestao-email").value.trim();
+    const senha = document.getElementById("login-gestao-senha").value;
+
+    const mensagem = document.getElementById("login-gestao-mensagem");
+    const botao = document.getElementById("btn-entrar-gestao");
+
+    mensagem.textContent = "Validando acesso...";
+    mensagem.style.color = "";
+    botao.disabled = true;
+
+    try {
+
+        // 1. Autenticação no Supabase Auth.
+        const { data, error } =
+            await supabaseClient.auth.signInWithPassword({
+                email: email,
+                password: senha
+            });
+
+        if (error || !data.session) {
+            mensagem.textContent = "Usuário ou senha incorretos.";
+            return;
+        }
+
+        // 2. Validação administrativa no servidor.
+        const { data: resultado, error: erroFuncao } =
+            await supabaseClient.functions.invoke(
+                "listar-pedidos-analise"
+            );
+
+        if (erroFuncao || !resultado?.sucesso) {
+
+            await supabaseClient.auth.signOut();
+
+            sessaoAdmin = false;
+
+            mensagem.textContent =
+                "Usuário autenticado, mas sem autorização administrativa.";
+
+            return;
+        }
+
+        // 3. Administrador autorizado.
+        sessaoAdmin = true;
+
+        // 4. Carregar os pedidos.
+        await carregarGestaoPedidos();
+
+        // 5. Esconder login e liberar conteúdo.
+        document.getElementById("login-gestao-pedidos").hidden = true;
+
+        document.getElementById("conteudo-gestao-pedidos").hidden = false;
+
+        mensagem.textContent = "";
+
+    } catch (erro) {
+
+        console.error("Erro no login da Gestão de Pedidos:", erro);
+
+        mensagem.textContent =
+            "Não foi possível acessar. Tente novamente.";
+
+    } finally {
+
+        botao.disabled = false;
+    }
+}
+
+function fecharGestaoPedidos() {
+
+    document.getElementById("painel-gestao-pedidos")
+        .classList.remove("active");
+
+    document.body.style.overflow = "";
+
+}
+
+function escaparTextoPedido(valor) {
+    return String(valor ?? "").replace(/[&<>"']/g, caractere => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[caractere]);
+}
+
+async function carregarGestaoPedidos() {
+
+    const lista = document.getElementById("lista-gestao-pedidos");
+
+    if (!lista) {
+        throw new Error("Elemento lista-gestao-pedidos não encontrado.");
+    }
+
+    lista.innerHTML = "<p>Carregando pedidos...</p>";
+
+    try {
+
+        // Busca os pedidos no Supabase.
+        await carregarPedidosSupabase();
+
+        // Atualiza a apresentação dos pedidos.
+        renderizarListaGestaoPedidos();
+
+    } catch (erro) {
+
+        console.error("Erro ao carregar pedidos:", erro);
+
+        lista.innerHTML = `
+            <p style="color:#b42318">
+                Não foi possível carregar os pedidos.
+            </p>
+        `;
+
+        throw erro;
+    }
+}
+
+function renderizarListaGestaoPedidos() {
+    const lista = document.getElementById("lista-gestao-pedidos");
+    const resumo = document.getElementById("resumo-gestao-pedidos");
+    const campo = document.getElementById("filtro-pedidos");
+
+    if (!lista || !resumo) return;
+
+    const pedidos = [...pedidosCache].sort(
+        (a, b) => new Date(b.data) - new Date(a.data)
+    );
+
+    const abertos = pedidos.filter(p => p.status === "aberto").length;
+    const realizados = pedidos.filter(p => p.status === "realizado").length;
+    const cancelados = pedidos.filter(p => p.status === "cancelado").length;
+
+    resumo.innerHTML = `
+        <div class="resumo-pedidos">
+            <p>Em aberto: <strong>${abertos}</strong></p>
+            <p>Realizados: <strong>${realizados}</strong></p>
+            <p>Cancelados: <strong>${cancelados}</strong></p>
+        </div>`;
+
+    const termo = (campo?.value || "").trim().toLowerCase();
+
+    const filtrados = pedidos.filter(p => {
+        const numero = String(p.numero || "").toLowerCase();
+        const nome = String(p.clienteNome || "").toLowerCase();
+        const telefone = String(p.clienteTelefone || "").toLowerCase();
+
+        return numero.includes(termo) ||
+            nome.includes(termo) ||
+            telefone.includes(termo);
+    });
+
+    if (!filtrados.length) {
+        lista.innerHTML =
+            `<p class="analise-instrucao">Nenhum pedido encontrado.</p>`;
+        return;
+    }
+
+    lista.innerHTML = filtrados.map(pedido => {
+        const status = pedido.status || "sem status";
+
+        const etiqueta = {
+            aberto: "Pedido em aberto",
+            realizado: "Venda realizada",
+            cancelado: "Pedido cancelado"
+        }[status] || status;
+
+        const itens = (pedido.itens || []).map(item =>
+            `${escaparTextoPedido(item.produto)} — ${escaparTextoPedido(item.cor || "Cor não informada")} (${item.quantidadePecas} peças)`
+        ).join(" • ");
+
+        const data = pedido.data
+            ? new Date(pedido.data).toLocaleString("pt-BR")
+            : "Data não informada";
+
+        return `
+            <article class="pedido-registro">
+
+                <div class="pedido-registro-topo">
+                    <strong>Pedido #${escaparTextoPedido(pedido.numero)}</strong>
+                    <span>${escaparTextoPedido(etiqueta)}</span>
+                </div>
+
+                <small>${escaparTextoPedido(data)}</small>
+
+                <p>
+                    <strong>Cliente:</strong>
+                    ${escaparTextoPedido(pedido.clienteNome)}
+                </p>
+
+                <p>
+                    <strong>Telefone:</strong>
+                    ${escaparTextoPedido(pedido.clienteTelefone)}
+                </p>
+
+                <p>${itens}</p>
+
+                <strong>${dinheiro(pedido.total)}</strong>
+
+                ${status === "aberto" ? `
+                    <div class="acoes-pedido">
+                        <button
+                            type="button"
+                            onclick="alterarStatusPedido('${escaparTextoPedido(pedido.id)}', 'realizado')">
+                            Concluir pedido
+                        </button>
+
+                        <button
+                            type="button"
+                            onclick="alterarStatusPedido('${escaparTextoPedido(pedido.id)}', 'cancelado')">
+                            Cancelar pedido
+                        </button>
+                    </div>
+                ` : ""}
+
+            </article>
+        `;
+    }).join("");
+}
+
 
 // Busca os pedidos e seus itens no banco central.
 
@@ -850,25 +1192,6 @@ function limparResultadoAnalise() {
         `<p class="analise-instrucao">Escolha uma pergunta para consultar os pedidos finalizados.</p>`;
 }
 
-function pedidosNoPeriodo() {
-    const inicio = document.getElementById("filtro-inicio").value;
-    const fim = document.getElementById("filtro-fim").value;
-
-    return pedidosCache.filter(pedido => {
-        const data = new Date(pedido.data);
-
-        if (inicio && data < new Date(`${inicio}T00:00:00`)) {
-            return false;
-        }
-
-        if (fim && data > new Date(`${fim}T23:59:59`)) {
-            return false;
-        }
-
-        return true;
-    });
-}
-
 function agregarProdutos(pedidos) {
     const mapa = new Map(produtos.map(produto => [
         produto.nome,
@@ -902,11 +1225,648 @@ function agregarProdutos(pedidos) {
 }
 
 
+function escaparHTML(valor) {
+    return String(valor ?? "").replace(/[&<>"']/g, caractere => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[caractere]);
+}
+
+function totalPecas(pedidos) {
+    return pedidos.reduce((total, pedido) =>
+        total + pedido.itens.reduce((soma, item) =>
+            soma + Number(item.quantidadePecas || 0), 0
+        ), 0);
+}
+
+function totalVendas(pedidos) {
+    return pedidos.reduce((total, pedido) =>
+        total + Number(pedido.total || 0), 0);
+}
+
+function agruparClientes(pedidos) {
+    const mapa = new Map();
+
+    pedidos.forEach(pedido => {
+        const chave = pedido.clienteTelefone || pedido.clienteNome;
+        if (!chave) return;
+
+        if (!mapa.has(chave)) {
+            mapa.set(chave, {
+                nome: pedido.clienteNome || "Cliente",
+                pedidos: 0,
+                faturamento: 0,
+                ultimaCompra: null,
+                primeiraCompra: null
+            });
+        }
+
+        const cliente = mapa.get(chave);
+        const data = dataSemHorario(pedido.data);
+
+        cliente.pedidos++;
+        cliente.faturamento += Number(pedido.total || 0);
+
+        if (data) {
+            if (!cliente.ultimaCompra || data > cliente.ultimaCompra) {
+                cliente.ultimaCompra = data;
+            }
+
+            if (!cliente.primeiraCompra || data < cliente.primeiraCompra) {
+                cliente.primeiraCompra = data;
+            }
+        }
+    });
+
+    return [...mapa.values()];
+}
+
+function percentualVariacao(atual, anterior) {
+    if (anterior === 0) {
+        return atual > 0 ? null : 0;
+    }
+
+    return ((atual - anterior) / anterior) * 100;
+}
+
+function renderListaAnalise(titulo, itens) {
+    if (!itens.length) return "<p>Nenhum resultado encontrado.</p>";
+
+    return `
+        <div class="ranking-produtos">
+            <h4>${titulo}</h4>
+            ${itens.map((item, index) => `
+                <div class="ranking-linha">
+                    <span>${index + 1}. ${escaparHTML(item.nome)}</span>
+                    <strong>${escaparHTML(item.valor)}</strong>
+                </div>
+            `).join("")}
+        </div>`;
+}
+
+function renderComparacao(pedidosAtuais, pedidosAnteriores) {
+    const atual = totalVendas(pedidosAtuais);
+    const anterior = totalVendas(pedidosAnteriores);
+    const variacao = percentualVariacao(atual, anterior);
+
+    let texto = "Não há histórico anterior suficiente para comparação.";
+
+    if (anterior > 0) {
+        texto = variacao > 0
+            ? `Seu faturamento cresceu ${variacao.toFixed(1).replace(".", ",")}%.`
+            : variacao < 0
+                ? `Seu faturamento caiu ${Math.abs(variacao).toFixed(1).replace(".", ",")}%.`
+                : "Seu faturamento permaneceu igual.";
+    }
+
+    return `
+        <div class="resultado-destaque">
+            <span>Comparação entre períodos equivalentes</span>
+            <h3>${dinheiro(atual)}</h3>
+            <p>Período anterior: ${dinheiro(anterior)}</p>
+            <strong>${texto}</strong>
+        </div>`;
+}
+
+function executarAnaliseExtra(tipo) {
+    const resultado = document.getElementById("resultado-analise");
+    const pedidos = pedidosNoPeriodo();
+    const periodo = periodoTexto();
+
+    const perguntas = [
+        "faturamento", "quantidade", "ticket", "evolucao",
+        "melhor-dia", "vendas-mensais", "preco-medio",
+        "melhores-clientes", "clientes-recorrentes",
+        "clientes-inativos", "ticket-cliente",
+        "concentracao-clientes", "novos-clientes",
+        "crescimento", "concentracao-produtos",
+        "diagnostico", "comparacao", "produtos-sem-venda",
+        "ranking-faturamento", "ranking-pecas", "categorias",
+        "produtos-juntos", "oportunidade-clientes",
+        "ticket-oportunidade", "oportunidade-produtos",
+        "plano-30-dias", "prioridades", "risco-comercial"
+    ];
+
+    if (!perguntas.includes(tipo)) return false;
+
+    if (!pedidos.length) {
+        resultado.innerHTML = `
+            <div class="resultado-vazio">
+                <strong>Nenhuma venda finalizada encontrada.</strong>
+                <p>Não existem vendas no período: ${periodo}.</p>
+            </div>`;
+        return true;
+    }
+
+    const faturamento = totalVendas(pedidos);
+    const pecas = totalPecas(pedidos);
+    const ticket = faturamento / pedidos.length;
+    const produtosPeriodo = agregarProdutos(pedidos)
+        .filter(item => item.pecas > 0);
+
+    const intervalo = obterIntervaloComparacao();
+
+    const anteriores = intervalo.valido
+        ? filtrarPedidosPorDatas(
+            pedidosCache,
+            intervalo.anteriorInicio,
+            intervalo.anteriorFim
+        )
+        : [];
+
+    const vendasAnteriores = agregarProdutos(anteriores);
+
+    const clientes = agruparClientes(pedidos)
+        .sort((a, b) => b.faturamento - a.faturamento);
+
+    const todosClientes = agruparClientes(pedidosFinalizados());
+
+    const topProdutos = [...produtosPeriodo]
+        .sort((a, b) => b.faturamento - a.faturamento);
+
+    switch (tipo) {
+
+        case "faturamento":
+            resultado.innerHTML = `
+                <div class="resultado-destaque">
+                    <span>Faturamento realizado</span>
+                    <h3>${dinheiro(faturamento)}</h3>
+                    <p>${pedidos.length} pedidos finalizados</p>
+                    <small>${periodo}</small>
+                    <p>Esse é o valor total registrado nas vendas concluídas.</p>
+                </div>`;
+            break;
+
+        case "quantidade":
+            resultado.innerHTML = `
+                <div class="resultado-destaque">
+                    <span>Volume de vendas</span>
+                    <h3>${pecas} peças</h3>
+                    <p>${pedidos.length} pedidos finalizados</p>
+                    <p>Essa é a quantidade efetivamente vendida no período.</p>
+                </div>`;
+            break;
+
+        case "ticket":
+            resultado.innerHTML = `
+                <div class="resultado-destaque">
+                    <span>Ticket médio</span>
+                    <h3>${dinheiro(ticket)}</h3>
+                    <p>Faturamento dividido pela quantidade de pedidos.</p>
+                    <p>Observe se esse valor está aumentando ou diminuindo
+                    nas próximas comparações.</p>
+                </div>`;
+            break;
+
+        case "preco-medio":
+            resultado.innerHTML = `
+                <div class="resultado-destaque">
+                    <span>Valor médio por peça</span>
+                    <h3>${dinheiro(pecas ? faturamento / pecas : 0)}</h3>
+                    <p>Faturamento dividido pela quantidade de peças.</p>
+                </div>`;
+            break;
+
+        case "evolucao":
+        case "comparacao":
+            resultado.innerHTML = renderComparacao(pedidos, anteriores);
+            break;
+
+        case "melhor-dia": {
+            const dias = new Map();
+
+            pedidos.forEach(pedido => {
+                const data = dataSemHorario(pedido.data);
+                if (!data) return;
+
+                const chave = data.toISOString().slice(0, 10);
+                dias.set(chave, (dias.get(chave) || 0) +
+                    Number(pedido.total || 0));
+            });
+
+            const ranking = [...dias.entries()]
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 5)
+                .map(([data, valor]) => ({
+                    nome: formatarData(data),
+                    valor: dinheiro(valor)
+                }));
+
+            resultado.innerHTML = renderListaAnalise(
+                "Dias com maior faturamento", ranking
+            );
+            break;
+        }
+
+        case "vendas-mensais": {
+            const meses = new Map();
+
+            pedidos.forEach(pedido => {
+                const data = dataSemHorario(pedido.data);
+                if (!data) return;
+
+                const chave = `${data.getFullYear()}-${String(
+                    data.getMonth() + 1
+                ).padStart(2, "0")}`;
+
+                meses.set(chave, (meses.get(chave) || 0) +
+                    Number(pedido.total || 0));
+            });
+
+            const ranking = [...meses.entries()]
+                .sort((a, b) => a[0].localeCompare(b[0]))
+                .map(([mes, valor]) => ({
+                    nome: mes.split("-").reverse().join("/"),
+                    valor: dinheiro(valor)
+                }));
+
+            resultado.innerHTML = renderListaAnalise(
+                "Faturamento por mês", ranking
+            );
+            break;
+        }
+
+        case "melhores-clientes":
+        case "clientes-recorrentes":
+        case "ticket-cliente": {
+            let lista = clientes;
+
+            if (tipo === "clientes-recorrentes") {
+                lista = clientes.filter(c => c.pedidos > 1);
+            }
+
+            lista = lista.slice(0, 10).map(cliente => ({
+                nome: `${cliente.nome} (${cliente.pedidos} pedidos)`,
+                valor: tipo === "ticket-cliente"
+                    ? dinheiro(cliente.faturamento / cliente.pedidos)
+                    : dinheiro(cliente.faturamento)
+            }));
+
+            resultado.innerHTML = renderListaAnalise(
+                "Desempenho dos clientes", lista
+            );
+            break;
+        }
+
+        case "clientes-inativos": {
+            const hoje = new Date();
+            hoje.setHours(0, 0, 0, 0);
+
+            const inativos = todosClientes
+                .filter(c => c.ultimaCompra)
+                .map(c => ({
+                    nome: c.nome,
+                    dias: Math.floor(
+                        (hoje - c.ultimaCompra) / 86400000
+                    )
+                }))
+                .filter(c => c.dias >= 30)
+                .sort((a, b) => b.dias - a.dias)
+                .slice(0, 10)
+                .map(c => ({
+                    nome: c.nome,
+                    valor: `${c.dias} dias sem comprar`
+                }));
+
+            resultado.innerHTML = `
+                <p>Clientes sem compras há pelo menos 30 dias,
+                considerando todo o histórico disponível.</p>
+                ${renderListaAnalise("Clientes para reativação", inativos)}`;
+            break;
+        }
+
+        case "novos-clientes": {
+            const periodo = obterPeriodoSelecionado();
+
+            const novos = todosClientes.filter(c =>
+                c.primeiraCompra &&
+                c.primeiraCompra >= periodo.inicio &&
+                c.primeiraCompra <= periodo.fim
+            );
+
+            resultado.innerHTML = `
+                <div class="resultado-destaque">
+                    <span>Novos clientes</span>
+                    <h3>${novos.length}</h3>
+                    <p>Clientes cuja primeira compra registrada ocorreu
+                    no período selecionado.</p>
+                </div>`;
+            break;
+        }
+
+        case "concentracao-clientes": {
+            const principais = clientes.slice(0, 5);
+            const valor = principais.reduce(
+                (s, c) => s + c.faturamento, 0
+            );
+            const percentual = faturamento
+                ? valor / faturamento * 100
+                : 0;
+
+            resultado.innerHTML = `
+                <div class="resultado-destaque">
+                    <span>Concentração de faturamento</span>
+                    <h3>${percentual.toFixed(1).replace(".", ",")}%</h3>
+                    <p>Participação dos cinco maiores clientes no faturamento.</p>
+                    <p>Quanto maior a concentração, maior a dependência
+                    comercial desses compradores.</p>
+                </div>`;
+            break;
+        }
+
+        case "crescimento": {
+            const mapaAnterior = new Map(
+                vendasAnteriores.map(p => [p.nome, p])
+            );
+
+            const lista = produtosPeriodo.map(p => {
+                const anterior = mapaAnterior.get(p.nome);
+                const quantidadeAnterior = anterior?.pecas || 0;
+
+                return {
+                    nome: p.nome,
+                    atual: p.pecas,
+                    anterior: quantidadeAnterior,
+                    diferenca: p.pecas - quantidadeAnterior
+                };
+            })
+            .filter(p => p.diferenca > 0)
+            .sort((a, b) => b.diferenca - a.diferenca)
+            .slice(0, 10)
+            .map(p => ({
+                nome: p.nome,
+                valor: `+${p.diferenca} peças`
+            }));
+
+            resultado.innerHTML = `
+                ${anteriores.length
+                    ? renderListaAnalise("Produtos em crescimento", lista)
+                    : "<p>Não há histórico anterior suficiente para comparar.</p>"}`;
+            break;
+        }
+
+        case "concentracao-produtos": {
+            const principais = [...produtosPeriodo]
+                .sort((a, b) => b.faturamento - a.faturamento)
+                .slice(0, 5);
+
+            const valor = principais.reduce(
+                (s, p) => s + p.faturamento, 0
+            );
+
+            const percentual = faturamento
+                ? valor / faturamento * 100
+                : 0;
+
+            resultado.innerHTML = `
+                <div class="resultado-destaque">
+                    <span>Concentração de vendas</span>
+                    <h3>${percentual.toFixed(1).replace(".", ",")}%</h3>
+                    <p>Participação dos cinco produtos de maior faturamento.</p>
+                    <p>Uma concentração elevada merece atenção para
+                    diversificar as vendas.</p>
+                </div>`;
+            break;
+        }
+
+        case "diagnostico": {
+            const anterior = totalVendas(anteriores);
+            const variacao = percentualVariacao(faturamento, anterior);
+
+            const concentracao = topProdutos.slice(0, 5)
+                .reduce((s, p) => s + p.faturamento, 0);
+
+            const participacao = faturamento
+                ? concentracao / faturamento * 100
+                : 0;
+
+            resultado.innerHTML = `
+                <div class="resultado-destaque">
+                    <span>Diagnóstico comercial</span>
+                    <h3>${dinheiro(faturamento)}</h3>
+                    <p>${pecas} peças vendidas em ${pedidos.length} pedidos.</p>
+                    <p>Ticket médio: ${dinheiro(ticket)}</p>
+                    <p>Participação dos cinco maiores produtos:
+                    ${participacao.toFixed(1).replace(".", ",")}%</p>
+                    <p>${anterior > 0
+                        ? `Variação do faturamento: ${variacao.toFixed(1).replace(".", ",")}%`
+                        : "Ainda não há histórico anterior suficiente."}</p>
+                </div>
+                <p><strong>Orientação:</strong> acompanhe a evolução do
+                faturamento, a concentração de produtos e a frequência
+                de compras dos clientes.</p>`;
+            break;
+        }
+
+        case "produtos-sem-venda": {
+            const vendidos = new Set(
+                produtosPeriodo.map(p => p.nome.toLowerCase())
+            );
+
+            const semVenda = produtos
+                .filter(p => !vendidos.has(p.nome.toLowerCase()))
+                .map(p => ({
+                    nome: p.nome,
+                    valor: "Nenhuma venda no período"
+                }));
+
+            resultado.innerHTML = `
+                <p>Produtos cadastrados que não tiveram vendas
+                registradas no período. Isso não significa que estejam
+                parados em estoque.</p>
+                ${renderListaAnalise("Produtos sem vendas", semVenda)}`;
+            break;
+        }
+
+        case "ranking-faturamento":
+        case "ranking-pecas": {
+            const lista = [...produtosPeriodo]
+                .sort((a, b) => tipo === "ranking-faturamento"
+                    ? b.faturamento - a.faturamento
+                    : b.pecas - a.pecas)
+                .map(p => ({
+                    nome: p.nome,
+                    valor: tipo === "ranking-faturamento"
+                        ? dinheiro(p.faturamento)
+                        : `${p.pecas} peças`
+                }));
+
+            resultado.innerHTML = renderListaAnalise(
+                "Ranking de produtos", lista
+            );
+            break;
+        }
+
+        case "categorias": {
+            const mapa = new Map();
+
+            pedidos.forEach(pedido => pedido.itens.forEach(item => {
+                const produto = produtos.find(p =>
+                    p.nome === item.produto
+                );
+
+                const categoria = produto
+                    ? categoriaProduto(produto)
+                    : "Outros";
+
+                mapa.set(categoria, (mapa.get(categoria) || 0) +
+                    Number(item.subtotal || 0));
+            }));
+
+            const lista = [...mapa.entries()]
+                .sort((a, b) => b[1] - a[1])
+                .map(([nome, valor]) => ({
+                    nome,
+                    valor: dinheiro(valor)
+                }));
+
+            resultado.innerHTML = renderListaAnalise(
+                "Faturamento por categoria", lista
+            );
+            break;
+        }
+
+        case "produtos-juntos": {
+            const pares = new Map();
+
+            pedidos.forEach(pedido => {
+                const nomes = [...new Set(
+                    pedido.itens.map(i => i.produto).filter(Boolean)
+                )].sort();
+
+                for (let i = 0; i < nomes.length; i++) {
+                    for (let j = i + 1; j < nomes.length; j++) {
+                        const chave = `${nomes[i]} + ${nomes[j]}`;
+                        pares.set(chave, (pares.get(chave) || 0) + 1);
+                    }
+                }
+            });
+
+            const lista = [...pares.entries()]
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 10)
+                .map(([nome, quantidade]) => ({
+                    nome,
+                    valor: `${quantidade} pedidos juntos`
+                }));
+
+            resultado.innerHTML = `
+                <p>Combinações de produtos que apareceram no mesmo pedido.</p>
+                ${renderListaAnalise("Produtos comprados juntos", lista)}`;
+            break;
+        }
+
+        case "oportunidade-clientes": {
+            const hoje = new Date();
+            hoje.setHours(0, 0, 0, 0);
+
+            const lista = todosClientes
+                .filter(c => c.ultimaCompra)
+                .map(c => ({
+                    nome: c.nome,
+                    dias: Math.floor(
+                        (hoje - c.ultimaCompra) / 86400000
+                    )
+                }))
+                .filter(c => c.dias >= 30 && c.dias <= 90)
+                .sort((a, b) => b.dias - a.dias)
+                .slice(0, 10)
+                .map(c => ({
+                    nome: c.nome,
+                    valor: `${c.dias} dias sem comprar`
+                }));
+
+            resultado.innerHTML = renderListaAnalise(
+                "Clientes para possível recompra", lista
+            );
+            break;
+        }
+
+        case "ticket-oportunidade":
+            resultado.innerHTML = `
+                <div class="resultado-destaque">
+                    <span>Ticket médio atual</span>
+                    <h3>${dinheiro(ticket)}</h3>
+                    <p>Oportunidade: oferecer produtos complementares
+                    e apresentar combinações de itens que já aparecem
+                    juntos nos pedidos.</p>
+                    <p>Não é possível afirmar quanto o ticket pode crescer
+                    sem uma meta comercial definida.</p>
+                </div>`;
+            break;
+
+        case "oportunidade-produtos":
+            resultado.innerHTML = `
+                ${renderListaAnalise(
+                    "Produtos que merecem atenção na divulgação",
+                    topProdutos.slice(0, 5).map(p => ({
+                        nome: p.nome,
+                        valor: `${p.pecas} peças vendidas`
+                    }))
+                )}
+                <p>Priorize a divulgação dos produtos que já demonstraram
+                procura nas vendas realizadas.</p>`;
+            break;
+
+        case "plano-30-dias":
+        case "prioridades":
+        case "risco-comercial": {
+            const anterior = totalVendas(anteriores);
+            const variacao = percentualVariacao(faturamento, anterior);
+
+            const maiorProduto = topProdutos[0];
+            const maiorCliente = clientes[0];
+
+            const acoes = [];
+
+            if (variacao !== null && anterior > 0 && variacao < 0) {
+                acoes.push("Investigue a queda de faturamento e os produtos responsáveis.");
+            }
+
+            if (maiorProduto) {
+                acoes.push(`Acompanhe o desempenho e a reposição de ${maiorProduto.nome}.`);
+            }
+
+            if (maiorCliente) {
+                acoes.push(`Mantenha relacionamento comercial com seus principais clientes, como ${maiorCliente.nome}.`);
+            }
+
+            acoes.push("Trabalhe a recompra de clientes que estão há mais tempo sem comprar.");
+            acoes.push("Acompanhe semanalmente o faturamento e a quantidade de peças vendidas.");
+
+            resultado.innerHTML = `
+                <div class="resultado-destaque">
+                    <span>Plano de ação comercial</span>
+                    <h3>Próximos passos</h3>
+                    <p>Baseado nas vendas finalizadas de ${periodo}.</p>
+                </div>
+                ${renderListaAnalise(
+                    "Ações recomendadas",
+                    acoes.map(acao => ({
+                        nome: acao,
+                        valor: "Ação"
+                    }))
+                )}`;
+            break;
+        }
+    }
+
+    return true;
+}
+
+
 function executarAnalise(tipo) {
     const pedidos = pedidosNoPeriodo();
     const resultado = document.getElementById("resultado-analise");
     const agregados = agregarProdutos(pedidos);
     const periodo = periodoTexto();
+
+    if (executarAnaliseExtra(tipo)) {
+        return;
+    }
 
     if (pedidos.length === 0 && tipo !== "queda") {
         resultado.innerHTML = `
@@ -1211,29 +2171,137 @@ function filtrarPedidosPorDatas(pedidos, inicio, fim) {
     });
 }
 
-function obterIntervaloComparacao() {
-    const inicioInput = document.getElementById("filtro-inicio").value;
-    const fimInput = document.getElementById("filtro-fim").value;
+
+function normalizarStatus(status) {
+    return String(status || "")
+        .trim()
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+}
+
+// Somente vendas efetivamente finalizadas.
+function pedidosFinalizados() {
+    const statusValidos = [
+        "finalizado",
+        "finalizada",
+        "concluido",
+        "concluida",
+        "completed"
+    ];
+
+    return pedidosCache.filter(pedido =>
+        statusValidos.includes(normalizarStatus(pedido.status))
+    );
+}
+
+function subtrairMeses(data, meses) {
+    const resultado = new Date(data);
+    const diaOriginal = resultado.getDate();
+
+    resultado.setDate(1);
+    resultado.setMonth(resultado.getMonth() - meses);
+
+    const ultimoDia = new Date(
+        resultado.getFullYear(),
+        resultado.getMonth() + 1,
+        0
+    ).getDate();
+
+    resultado.setDate(Math.min(diaOriginal, ultimoDia));
+    resultado.setHours(0, 0, 0, 0);
+
+    return resultado;
+}
+
+function obterPeriodoSelecionado() {
+    const tipo = document.getElementById("filtro-periodo")?.value || "30";
 
     const hoje = new Date();
     hoje.setHours(0, 0, 0, 0);
 
-    let fim = fimInput ? dataSemHorario(fimInput) : hoje;
-    let inicio = inicioInput
-        ? dataSemHorario(inicioInput)
-        : new Date(fim);
+    let inicio = new Date(hoje);
+    const fim = new Date(hoje);
 
-    if (!inicioInput) {
+    if (tipo === "30") {
         inicio.setDate(inicio.getDate() - 29);
+    } else if (tipo === "90") {
+        inicio.setDate(inicio.getDate() - 89);
+    } else if (tipo === "6m") {
+        inicio = subtrairMeses(hoje, 6);
+        //inicio.setDate(inicio.getDate() + 1);
+    } else if (tipo === "12m") {
+        inicio = subtrairMeses(hoje, 12);
+        //inicio.setDate(inicio.getDate() + 1);
+    } else {
+        const inicioInput = document.getElementById("filtro-inicio").value;
+        const fimInput = document.getElementById("filtro-fim").value;
+
+        inicio = inicioInput
+            ? dataSemHorario(inicioInput)
+            : null;
+
+        const fimPersonalizado = fimInput
+            ? dataSemHorario(fimInput)
+            : null;
+
+        if (!inicio || !fimPersonalizado || inicio > fimPersonalizado) {
+            return { valido: false };
+        }
+
+        return {
+            valido: true,
+            inicio,
+            fim: fimPersonalizado,
+            tipo
+        };
     }
 
-    if (!fim || !inicio || inicio > fim) {
-        return { valido: false };
-    }
+    return { valido: true, inicio, fim, tipo };
+}
 
-    const dias = Math.round((fim - inicio) / 86400000) + 1;
+function pedidosNoPeriodo() {
+    const periodo = obterPeriodoSelecionado();
 
-    const anteriorFim = new Date(inicio);
+    if (!periodo.valido) return [];
+
+    return filtrarPedidosPorDatas(
+        pedidosFinalizados(),
+        periodo.inicio,
+        periodo.fim
+    );
+}
+
+function filtrarPedidosPorDatas(pedidos, inicio, fim) {
+    return pedidos.filter(pedido => {
+        const status = normalizarStatus(pedido.status);
+
+        if (![
+            "finalizado",
+            "finalizada",
+            "concluido",
+            "concluida",
+            "completed"
+        ].includes(status)) {
+            return false;
+        }
+
+        const data = dataSemHorario(pedido.data);
+
+        return data && data >= inicio && data <= fim;
+    });
+}
+
+function obterIntervaloComparacao() {
+    const periodo = obterPeriodoSelecionado();
+
+    if (!periodo.valido) return { valido: false };
+
+    const dias = Math.round(
+        (periodo.fim - periodo.inicio) / 86400000
+    ) + 1;
+
+    const anteriorFim = new Date(periodo.inicio);
     anteriorFim.setDate(anteriorFim.getDate() - 1);
 
     const anteriorInicio = new Date(anteriorFim);
@@ -1241,21 +2309,41 @@ function obterIntervaloComparacao() {
 
     return {
         valido: true,
-        inicio,
-        fim,
+        inicio: periodo.inicio,
+        fim: periodo.fim,
         anteriorInicio,
         anteriorFim
     };
 }
 
 function periodoTexto() {
-    const inicio = document.getElementById("filtro-inicio").value;
-    const fim = document.getElementById("filtro-fim").value;
+    const periodo = obterPeriodoSelecionado();
 
-    if (!inicio && !fim) return "Todo o histórico";
+    if (!periodo.valido) return "Período inválido";
 
-    return `${inicio ? formatarData(inicio) : "início"} até ${fim ? formatarData(fim) : "hoje"}`;
+    return `${formatarData(periodo.inicio)} até ${formatarData(periodo.fim)}`;
 }
+
+function alterarPeriodoAnalise() {
+    const tipo = document.getElementById("filtro-periodo").value;
+
+    document.getElementById("filtros-personalizados").hidden =
+        tipo !== "personalizado";
+
+    limparResultadoAnalise();
+}
+
+function aplicarPeriodoPersonalizado() {
+    const periodo = obterPeriodoSelecionado();
+
+    if (!periodo.valido) {
+        alert("Informe uma data inicial e uma data final válidas.");
+        return;
+    }
+
+    limparResultadoAnalise();
+}
+
 
 function formatarData(valor) {
     if (!valor) return "";

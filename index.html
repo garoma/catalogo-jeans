@@ -98,97 +98,367 @@
 
     <!-- PAINEL DE ANÁLISE COM ACESSO AUTENTICADO -->
     <div class="painel-analise" id="painel-analise">
+
         <div class="analise-cabecalho">
             <div>
                 <span class="analise-etiqueta">JOKER JEANS</span>
                 <h2>Consultor de Negócios</h2>
-                <p>Inteligência comercial para entender suas vendas e melhorar seus resultados.</p>                
+                <p>Entenda suas vendas, identifique oportunidades e cuide da saúde da sua loja.</p>
             </div>
-            <div style="display:flex;gap:8px;align-items:center"><button id="btn-sair-analise" class="btn-exportar" onclick="sairPainelAnalise()" hidden>Sair</button><button class="analise-fechar" onclick="fecharAnalise()" aria-label="Fechar">×</button></div>
+
+            <div style="display:flex;gap:8px;align-items:center">
+                <button id="btn-sair-analise" class="btn-exportar"
+                        onclick="sairPainelAnalise()" hidden>Sair</button>
+                <button class="analise-fechar" onclick="fecharAnalise()"
+                        aria-label="Fechar">×</button>
+            </div>
         </div>
 
-        <section id="login-analise" style="padding:24px;max-width:440px;margin:24px auto;background:#fff;border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,.08)">
+        <!-- LOGIN ORIGINAL -->
+        <section id="login-analise"
+            style="padding:24px;max-width:440px;margin:24px auto;background:#fff;border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,.08)">
+
             <h3 style="margin-top:0">Acesso restrito</h3>
             <p>Entre com seu usuário e senha para consultar as vendas.</p>
+
             <form onsubmit="entrarPainelAnalise(event)">
                 <label style="display:block;margin:12px 0">Usuário
-                    <input id="login-email" type="text" autocomplete="username" required style="display:block;width:100%;padding:12px;box-sizing:border-box;margin-top:5px">
+                    <input id="login-email" type="text"
+                        autocomplete="username" required
+                        style="display:block;width:100%;padding:12px;box-sizing:border-box;margin-top:5px">
                 </label>
+
                 <label style="display:block;margin:12px 0">Senha
-                    <input id="login-senha" type="password" autocomplete="current-password" required style="display:block;width:100%;padding:12px;box-sizing:border-box;margin-top:5px">
+                    <input id="login-senha" type="password"
+                        autocomplete="current-password" required
+                        style="display:block;width:100%;padding:12px;box-sizing:border-box;margin-top:5px">
                 </label>
-                <button id="btn-entrar-analise" type="submit" class="btn-finalizar" style="width:100%">Entrar</button>
+
+                <button id="btn-entrar-analise" type="submit"
+                    class="btn-finalizar" style="width:100%">Entrar</button>
+
                 <p id="login-mensagem" role="alert" style="color:#b42318"></p>
             </form>
         </section>
 
         <div class="analise-conteudo" hidden>
+
+            <!-- FILTRO DE PERÍODO -->
             <section class="filtros-periodo">
                 <h3>Período da análise</h3>
-                <div class="filtros-campos">
-                    <label>De <input type="date" id="filtro-inicio"></label>
-                    <label>Até <input type="date" id="filtro-fim"></label>
+
+                <label for="filtro-periodo">Selecione o período</label>
+
+                <select id="filtro-periodo" onchange="alterarPeriodoAnalise()"
+                    style="width:100%;padding:12px;margin:8px 0;border-radius:8px">
+                    <option value="30">Últimos 30 dias</option>
+                    <option value="90">Últimos 90 dias</option>
+                    <option value="6m">Últimos 6 meses</option>
+                    <option value="12m">Últimos 12 meses</option>
+                    <option value="personalizado">Escolher datas</option>
+                </select>
+
+                <div id="filtros-personalizados" hidden>
+                    <div class="filtros-campos">
+                        <label>De
+                            <input type="date" id="filtro-inicio">
+                        </label>
+                        <label>Até
+                            <input type="date" id="filtro-fim">
+                        </label>
+                    </div>
+                    <button type="button" class="btn-exportar"
+                        onclick="aplicarPeriodoPersonalizado()">
+                        Aplicar período
+                    </button>
                 </div>
-                <p>Todos os pedidos finalizados entram automaticamente nas análises.</p>
+
+                <p>Somente pedidos finalizados são considerados nas análises.</p>
             </section>
 
+            <!-- INDICADORES GERAIS -->
             <section class="perguntas-analise">
                 <h3>O que você gostaria de descobrir?</h3>
+                <p>Escolha uma categoria para consultar os resultados da sua loja.</p>
 
-                <button onclick="executarAnalise('campeoes')">
-                    <span>1</span>
-                    Quais produtos são meus campeões de venda?
-                </button>
+                <!-- 1. VENDAS -->
+                <details open>
+                    <summary>📊 Desempenho das vendas</summary>
 
-                <button onclick="executarAnalise('queda')">
-                    <span>2</span>
-                    Quais produtos estão perdendo vendas?
-                </button>
+                    <button onclick="executarAnalise('campeoes')">
+                        <span>1</span> Quais são meus campeões de venda?
+                    </button>
+                    <button onclick="executarAnalise('faturamento')">
+                        <span>2</span> Quanto minha loja faturou?
+                    </button>
+                    <button onclick="executarAnalise('quantidade')">
+                        <span>3</span> Quantas peças vendi?
+                    </button>
+                    <button onclick="executarAnalise('ticket')">
+                        <span>4</span> Qual é o valor médio dos meus pedidos?
+                    </button>
+                    <button onclick="executarAnalise('evolucao')">
+                        <span>5</span> Minhas vendas cresceram ou diminuíram?
+                    </button>
+                    <button onclick="executarAnalise('melhor-dia')">
+                        <span>6</span> Quais foram meus melhores dias de venda?
+                    </button>
+                    <button onclick="executarAnalise('vendas-mensais')">
+                        <span>7</span> Como foi a evolução mensal do faturamento?
+                    </button>
+                    <button onclick="executarAnalise('preco-medio')">
+                        <span>8</span> Quanto recebi em média por peça vendida?
+                    </button>
+                </details>
 
-                <button onclick="executarAnalise('clientes')">
-                    <span>3</span>
-                    Como posso vender mais para meus clientes?
-                </button>
+                <!-- 2. CLIENTES -->
+                <details>
+                    <summary>👥 Inteligência de clientes</summary>
 
-                <button onclick="executarAnalise('investimento')">
-                    <span>4</span>
-                    Onde devo investir para aumentar minhas vendas?
-                </button>
+                    <button onclick="executarAnalise('clientes')">
+                        <span>1</span> Como posso vender mais para meus clientes?
+                    </button>
+                    <button onclick="executarAnalise('melhores-clientes')">
+                        <span>2</span> Quem são meus melhores clientes?
+                    </button>
+                    <button onclick="executarAnalise('clientes-recorrentes')">
+                        <span>3</span> Quais clientes compram mais de uma vez?
+                    </button>
+                    <button onclick="executarAnalise('clientes-inativos')">
+                        <span>4</span> Quais clientes não compram há mais tempo?
+                    </button>
+                    <button onclick="executarAnalise('ticket-cliente')">
+                        <span>5</span> Quanto cada cliente compra em média?
+                    </button>
+                    <button onclick="executarAnalise('concentracao-clientes')">
+                        <span>6</span> Minha loja depende de poucos clientes?
+                    </button>
+                    <button onclick="executarAnalise('novos-clientes')">
+                        <span>7</span> Quantos clientes compraram pela primeira vez?
+                    </button>
+                </details>
 
-                <button onclick="executarAnalise('recomendacoes')">
-                    <span>5</span>
-                    O que devo fazer agora para melhorar meus resultados?
-                </button>
+                <!-- 3. SAÚDE COMERCIAL -->
+                <details>
+                    <summary>❤️ Saúde comercial da loja</summary>
+
+                    <button onclick="executarAnalise('queda')">
+                        <span>1</span> Quais produtos estão perdendo vendas?
+                    </button>
+                    <button onclick="executarAnalise('crescimento')">
+                        <span>2</span> Quais produtos estão crescendo?
+                    </button>
+                    <button onclick="executarAnalise('concentracao-produtos')">
+                        <span>3</span> Estou dependendo de poucos produtos?
+                    </button>
+                    <button onclick="executarAnalise('diagnostico')">
+                        <span>4</span> Como está a saúde comercial da minha loja?
+                    </button>
+                    <button onclick="executarAnalise('comparacao')">
+                        <span>5</span> Estou melhor que no período anterior?
+                    </button>
+                </details>
+
+                <!-- 4. PRODUTOS -->
+                <details>
+                    <summary>📦 Produtos e desempenho</summary>
+
+                    <button onclick="executarAnalise('investimento')">
+                        <span>1</span> Onde devo investir para aumentar minhas vendas?
+                    </button>
+                    <button onclick="executarAnalise('produtos-sem-venda')">
+                        <span>2</span> Quais produtos não tiveram vendas no período?
+                    </button>
+                    <button onclick="executarAnalise('ranking-faturamento')">
+                        <span>3</span> Quais produtos geram mais faturamento?
+                    </button>
+                    <button onclick="executarAnalise('ranking-pecas')">
+                        <span>4</span> Quais produtos vendem mais peças?
+                    </button>
+                    <button onclick="executarAnalise('categorias')">
+                        <span>5</span> Quais categorias geram mais vendas?
+                    </button>
+                </details>
+
+                <!-- 5. OPORTUNIDADES -->
+                <details>
+                    <summary>🎯 Oportunidades de crescimento</summary>
+
+                    <button onclick="executarAnalise('produtos-juntos')">
+                        <span>1</span> Quais produtos são comprados juntos?
+                    </button>
+                    <button onclick="executarAnalise('oportunidade-clientes')">
+                        <span>2</span> Quais clientes podem voltar a comprar?
+                    </button>
+                    <button onclick="executarAnalise('ticket-oportunidade')">
+                        <span>3</span> Como posso aumentar o valor dos pedidos?
+                    </button>
+                    <button onclick="executarAnalise('oportunidade-produtos')">
+                        <span>4</span> Quais produtos merecem mais divulgação?
+                    </button>
+                </details>
+
+                <!-- 6. RECOMENDAÇÕES -->
+                <details>
+                    <summary>💡 Recomendações para minha loja</summary>
+
+                    <button onclick="executarAnalise('recomendacoes')">
+                        <span>1</span> O que devo fazer agora?
+                    </button>
+                    <button onclick="executarAnalise('plano-30-dias')">
+                        <span>2</span> Monte um plano de ação para os próximos 30 dias.
+                    </button>
+                    <button onclick="executarAnalise('prioridades')">
+                        <span>3</span> Quais são minhas três maiores prioridades?
+                    </button>
+                    <button onclick="executarAnalise('risco-comercial')">
+                        <span>4</span> Quais pontos merecem minha atenção?
+                    </button>
+                </details>
             </section>
 
+            <!-- RESULTADO -->
             <section class="resultado-analise-area">
-                <h3>Resultado</h3>
+                <h3>Resultado da análise</h3>
                 <div id="resultado-analise" class="resultado-analise">
-                    <p class="analise-instrucao">Escolha uma pergunta para consultar os pedidos finalizados.</p>
+                    <p class="analise-instrucao">
+                        Escolha uma pergunta para consultar as vendas finalizadas.
+                    </p>
                 </div>
             </section>
 
-            <section class="pedidos-local">
+            <!-- PEDIDOS E BACKUP: PRESERVADOS -->
+            <section class="gestao-pedidos-local">
                 <div class="pedidos-local-titulo">
-                    <div><h3>Pedidos registrados</h3><small id="total-pedidos-local">0 pedidos</small></div>
-                    <button class="btn-exportar" onclick="exportarPedidos()">Exportar backup</button>
+                    <div>
+                        <h3>Pedidos registrados</h3>
+                        <small id="total-pedidos-local">0 pedidos</small>
+                    </div>
+                    <button class="btn-exportar" onclick="exportarPedidos()">
+                        Exportar backup
+                    </button>
                 </div>
+
                 <label class="importar-backup">Importar backup JSON
-                    <input type="file" accept=".json,application/json" onchange="importarPedidos(event)">
+                    <input type="file" accept=".json,application/json"
+                        onchange="importarPedidos(event)">
                 </label>
+
                 <div id="lista-pedidos"></div>
             </section>
+
         </div>
+    </div>
+
+    <!-- PAINEL DE GESTÃO DE PEDIDOS -->
+    <div class="painel-gestao-pedidos" id="painel-gestao-pedidos">
+
+        <!-- CABEÇALHO -->
+        <div class="gestao-pedidos-cabecalho">
+            <div>
+                <span class="gestao-pedidos-etiqueta">JOKER JEANS</span>
+                <h2>Gestão de Pedidos</h2>
+                <p>Consulte e gerencie os pedidos da sua loja.</p>
+            </div>
+
+            <button class="gestao-pedidos-fechar"
+                    onclick="fecharGestaoPedidos()"
+                    aria-label="Fechar">×</button>
+        </div>
+
+        <!-- LOGIN EXCLUSIVO DA GESTÃO DE PEDIDOS -->
+        <section id="login-gestao-pedidos"
+                class="login-gestao-pedidos">
+
+            <h3>Acesso restrito</h3>
+            <p>Entre com seu usuário e senha administrativos para consultar os pedidos.</p>
+
+            <form onsubmit="entrarGestaoPedidos(event)">
+
+                <label>
+                    Usuário
+                    <input
+                        id="login-gestao-email"
+                        type="text"
+                        autocomplete="username"
+                        required
+                        placeholder="Digite seu usuário">
+                </label>
+
+                <label>
+                    Senha
+                    <input
+                        id="login-gestao-senha"
+                        type="password"
+                        autocomplete="current-password"
+                        required
+                        placeholder="Digite sua senha">
+                </label>
+
+                <button id="btn-entrar-gestao"
+                        type="submit">
+                    Entrar
+                </button>
+
+                <p id="login-gestao-mensagem" role="alert"></p>
+
+            </form>
+        </section>
+
+        <!-- CONTEÚDO PROTEGIDO: SÓ APARECE APÓS LOGIN -->
+        <div id="conteudo-gestao-pedidos"
+            class="gestao-pedidos-conteudo"
+            hidden>
+
+            <section class="pedidos-local">
+
+                <h3>Consultar pedidos</h3>
+
+                <input
+                    type="search"
+                    id="filtro-pedidos"
+                    oninput="renderizarListaGestaoPedidos()"
+                    placeholder="Buscar por número, cliente ou telefone...">
+
+                <div id="resumo-gestao-pedidos"></div>
+
+                <div id="lista-gestao-pedidos">
+                    <p>Carregando pedidos...</p>
+                </div>
+
+            </section>
+
+        </div>
+
     </div>
 
     <!-- NAVEGAÇÃO INFERIOR -->
     <nav class="bottom-nav">
-        <button onclick="irParaInicio()"><span>⌂</span>Início</button>
-        <button onclick="irParaCategorias()"><span>▦</span>Categorias</button>
-        <button onclick="toggleCart()" class="nav-pedido"><span>🛍️ <b id="cart-count">0</b></span>Meu pedido</button>
-        <button onclick="abrirAnalise()" class="nav-analise"><span>▤</span>Análises</button>
-        <a href="https://wa.me/5581991257099"><span>💬</span>Contato</a>
+        <button onclick="irParaInicio()">
+            <span>⌂</span>Início
+        </button>
+
+        <button onclick="irParaCategorias()">
+            <span>▦</span>Categorias
+        </button>
+
+        <button onclick="toggleCart()" class="nav-pedido">
+            <span>🛍️ <b id="cart-count">0</b></span>Meu pedido
+        </button>
+
+        <button onclick="abrirGestaoPedidos()" class="nav-gestao-pedidos">
+            <span>📋</span>Pedidos
+        </button>
+
+        <button onclick="abrirAnalise()" class="nav-analise">
+            <span>▤</span>Análises
+        </button>
+
+        <a href="https://wa.me/5581991257099">
+            <span>💬</span>Contato
+        </a>
     </nav>
+
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/script.js"></script>
