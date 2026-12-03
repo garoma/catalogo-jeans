@@ -2181,8 +2181,14 @@ function normalizarStatus(status) {
 }
 
 // Somente vendas efetivamente finalizadas.
+
 function pedidosFinalizados() {
+
     const statusValidos = [
+        "realizado",
+        "realizada",
+
+        // Compatibilidade com registros antigos
         "finalizado",
         "finalizada",
         "concluido",
@@ -2191,7 +2197,9 @@ function pedidosFinalizados() {
     ];
 
     return pedidosCache.filter(pedido =>
-        statusValidos.includes(normalizarStatus(pedido.status))
+        statusValidos.includes(
+            normalizarStatus(pedido.status)
+        )
     );
 }
 
@@ -2549,6 +2557,52 @@ async function importarPedidos(event) {
     }
 }
 
+
+async function alterarStatusPedido(id, novoStatus) {
+    const statusPermitidos = ["realizado", "cancelado"];
+
+    if (!statusPermitidos.includes(novoStatus)) {
+        alert("Status informado inválido.");
+        return;
+    }
+
+    const mensagem = novoStatus === "realizado"
+        ? "Confirma que este pedido foi realizado?"
+        : "Confirma o cancelamento deste pedido?";
+
+    if (!confirm(mensagem)) {
+        return;
+    }
+
+    try {
+        const { data, error } = await supabaseClient.functions.invoke(
+            "alterar-status-pedido",
+            {
+                body: {
+                    pedido_id: id,
+                    novo_status: novoStatus
+                }
+            }
+        );
+
+        if (error) {
+            throw error;
+        }
+
+        if (!data || !data.sucesso) {
+            throw new Error(data?.erro || "Não foi possível alterar o pedido.");
+        }
+
+        alert("Status do pedido atualizado com sucesso!");
+
+        await carregarGestaoPedidos();
+
+    } catch (erro) {
+        console.error("Erro ao alterar status do pedido:", erro);
+        alert(erro.message || "Erro ao alterar o status do pedido.");
+    }
+}
+
 // ================================
 // INICIALIZAÇÃO
 // ================================
@@ -2635,3 +2689,4 @@ if (document.readyState === "loading") {
     console.log("Iniciando catálogo...");
     init();
 }
+
