@@ -6,6 +6,8 @@
     <meta name="theme-color" content="#ffffff">
     <title>Joker Jeans | Atacado</title>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="manifest" href="./manifest.json">
+
 <style>[hidden]{display:none !important}</style>
 </head>
 <body>
@@ -14,6 +16,14 @@
             <h1>JOKER <span>JEANS</span></h1>
             <small>MODA FEMININA • ATACADO</small>
         </div>
+
+        <button
+            id="btn-instalar"
+            type="button"
+            style="display:inline-block; background:#6d0b91; color:white; border:0; padding:10px 14px; border-radius:8px; font-weight:bold; cursor:pointer;">
+            ⬇ Instalar
+        </button>
+
         <a class="contato-topo" href="https://wa.me/5581991257099" aria-label="WhatsApp"><span>WhatsApp</span></a>
     </header>
 
@@ -462,4 +472,79 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/script.js"></script>
+
+    <script src="js/script.js"></script>
+
+
+<script>
+    // Registro do Service Worker
+    if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+            navigator.serviceWorker.register("./service-worker.js")
+                .then(registro => console.log("PWA ativado:", registro.scope))
+                .catch(erro => console.error("Erro no PWA:", erro));
+        });
+    }
+
+    // Instalação do aplicativo
+    let instalacaoPendente = null;
+
+    const botaoInstalar = document.getElementById("btn-instalar");
+
+    function aplicativoInstalado() {
+        return window.matchMedia("(display-mode: standalone)").matches ||
+               window.navigator.standalone === true;
+    }
+
+    if (aplicativoInstalado()) {
+        botaoInstalar.style.display = "none";
+    }
+
+    window.addEventListener("beforeinstallprompt", evento => {
+        evento.preventDefault();
+        instalacaoPendente = evento;
+        botaoInstalar.style.display = "inline-block";
+        botaoInstalar.textContent = "⬇ Instalar";
+    });
+
+    botaoInstalar.addEventListener("click", async () => {
+
+        if (instalacaoPendente) {
+            instalacaoPendente.prompt();
+
+            const resultado = await instalacaoPendente.userChoice;
+
+            console.log("Instalação:", resultado.outcome);
+
+            instalacaoPendente = null;
+            return;
+        }
+
+        const ua = navigator.userAgent;
+
+        if (/iPhone|iPad|iPod/i.test(ua)) {
+            alert("Abra no Safari, toque em Compartilhar e escolha Adicionar à Tela de Início.");
+            return;
+        }
+
+        if (/Android/i.test(ua)) {
+            alert("Abra no Chrome, toque no menu ⋮ e procure a opção Instalar aplicativo ou Adicionar à tela inicial.");
+            return;
+        }
+
+        if (/Windows|Macintosh|Linux/i.test(ua)) {
+            alert("No Chrome ou Edge, procure o ícone de instalação na barra de endereço ou abra o menu do navegador e escolha Instalar Joker Jeans.");
+            return;
+        }
+
+        alert("Use o menu do navegador para procurar a opção de instalação.");
+    });
+
+    window.addEventListener("appinstalled", () => {
+        botaoInstalar.style.display = "none";
+        console.log("Joker Jeans instalado!");
+    });
+</script>
+
 </body>
+</html>
