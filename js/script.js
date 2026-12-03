@@ -691,6 +691,10 @@ async function abrirAnalise() {
 
     limparResultadoAnalise();
 
+    // Manter o e-mail preenchido e limpar somente a senha
+    document.getElementById("login-analise-senha").value = "";
+    document.getElementById("login-analise-mensagem").textContent = "";
+
     let logado = false;
 
     try {
@@ -736,17 +740,6 @@ async function abrirAnalise() {
 
     if (logado) {
         await atualizarListaPedidos();
-    }
-}
-
-function mostrarAreaAnalise(logado) {
-    document.getElementById("login-analise").hidden = logado;
-    document.querySelector(".analise-conteudo").hidden = !logado;
-
-    const btnSair = document.getElementById("btn-sair-analise");
-
-    if (btnSair) {
-        btnSair.hidden = !logado;
     }
 }
 
@@ -824,6 +817,17 @@ async function entrarPainelAnalise(event) {
     }
 }
 
+function mostrarAreaAnalise(logado) {
+    document.getElementById("login-analise").hidden = logado;
+    document.querySelector(".analise-conteudo").hidden = !logado;
+
+    const btnSair = document.getElementById("btn-sair-analise");
+
+    if (btnSair) {
+        btnSair.hidden = !logado;
+    }
+}
+
 async function sairPainelAnalise() {
     try {
         await supabaseClient.auth.signOut();
@@ -834,7 +838,7 @@ async function sairPainelAnalise() {
 
         limparResultadoAnalise();
 
-        document.getElementById("login-email").value = "";
+        //document.getElementById("login-email").value = "";
         document.getElementById("login-senha").value = "";
 
     } catch (erro) {
@@ -843,10 +847,34 @@ async function sairPainelAnalise() {
     }
 }
 
+function fecharAnalise() {
+    const painel = document.getElementById("painel-analise");
+
+    if (!painel.classList.contains("active")) return;
+
+    painel.classList.remove("active");
+
+    // Limpar campos de login ao sair de Análises
+    //document.getElementById("login-analise-email").value = "";
+    document.getElementById("login-analise-senha").value = "";
+    document.getElementById("login-analise-mensagem").textContent = "";
+
+    if (!document.getElementById("cart-sidebar").classList.contains("active") &&
+        document.getElementById("modal").style.display !== "block") {
+        document.body.style.overflow = "";
+    }
+}
+
+function limparResultadoAnalise() {
+    document.getElementById("resultado-analise").innerHTML =
+        `<p class="analise-instrucao">Escolha uma pergunta para consultar os pedidos finalizados.</p>`;
+}
+
 
 // ================================
 // GESTÃO DE PEDIDOS
 // ================================
+
 
 async function abrirGestaoPedidos() {
 
@@ -854,48 +882,20 @@ async function abrirGestaoPedidos() {
     const login = document.getElementById("login-gestao-pedidos");
     const conteudo = document.getElementById("conteudo-gestao-pedidos");
 
+    // Limpar os campos de login
+    //document.getElementById("login-gestao-email").value = "";
+    document.getElementById("login-gestao-senha").value = "";
+    document.getElementById("login-gestao-mensagem").textContent = "";
+
     painel.classList.add("active");
     document.body.style.overflow = "hidden";
 
-    // Por segurança, começa escondendo os pedidos.
+    // Sempre exigir novo login
     conteudo.hidden = true;
     login.hidden = false;
 
-    const { data, error } =
-        await supabaseClient.auth.getSession();
+    sessaoAdmin = false;
 
-    if (error || !data.session) {
-        sessaoAdmin = false;
-        login.querySelector("form").reset();
-        return;
-    }
-
-    try {
-        // Confirma se a sessão pertence a um administrador ativo.
-        const { data: resultado, error: erroFuncao } =
-            await supabaseClient.functions.invoke(
-                "listar-pedidos-analise"
-            );
-
-        if (erroFuncao || !resultado?.sucesso) {
-            await supabaseClient.auth.signOut();
-            sessaoAdmin = false;
-            return;
-        }
-
-        // Administrador já autenticado.
-        sessaoAdmin = true;
-
-        await carregarGestaoPedidos();
-
-        login.hidden = true;
-        conteudo.hidden = false;
-
-    } catch (erro) {
-        console.error("Erro ao abrir Gestão de Pedidos:", erro);
-
-        alert("Não foi possível carregar os pedidos.");
-    }
 }
 
 async function entrarGestaoPedidos(event) {
@@ -977,6 +977,10 @@ function fecharGestaoPedidos() {
 
     document.body.style.overflow = "";
 
+    // Limpar os campos ao sair do gerenciador
+    //document.getElementById("login-gestao-email").value = "";
+    document.getElementById("login-gestao-senha").value = "";
+    document.getElementById("login-gestao-mensagem").textContent = "";
 }
 
 function escaparTextoPedido(valor) {
@@ -1174,24 +1178,6 @@ async function carregarPedidosSupabase() {
     return pedidosCache;
 }
 
-function fecharAnalise() {
-    const painel = document.getElementById("painel-analise");
-
-    if (!painel.classList.contains("active")) return;
-
-    painel.classList.remove("active");
-
-    if (!document.getElementById("cart-sidebar").classList.contains("active") &&
-        document.getElementById("modal").style.display !== "block") {
-        document.body.style.overflow = "";
-    }
-}
-
-function limparResultadoAnalise() {
-    document.getElementById("resultado-analise").innerHTML =
-        `<p class="analise-instrucao">Escolha uma pergunta para consultar os pedidos finalizados.</p>`;
-}
-
 function agregarProdutos(pedidos) {
     const mapa = new Map(produtos.map(produto => [
         produto.nome,
@@ -1223,7 +1209,6 @@ function agregarProdutos(pedidos) {
 
     return [...mapa.values()].sort((a, b) => b.pecas - a.pecas);
 }
-
 
 function escaparHTML(valor) {
     return String(valor ?? "").replace(/[&<>"']/g, caractere => ({
@@ -2280,11 +2265,17 @@ function pedidosNoPeriodo() {
     );
 }
 
+
 function filtrarPedidosPorDatas(pedidos, inicio, fim) {
     return pedidos.filter(pedido => {
+
         const status = normalizarStatus(pedido.status);
 
         if (![
+            "realizado",
+            "realizada",
+
+            // Compatibilidade com registros antigos
             "finalizado",
             "finalizada",
             "concluido",
@@ -2355,7 +2346,14 @@ function aplicarPeriodoPersonalizado() {
 
 function formatarData(valor) {
     if (!valor) return "";
-    return new Date(`${valor}T12:00:00`).toLocaleDateString("pt-BR");
+
+    const data = valor instanceof Date
+        ? valor
+        : new Date(`${valor}T12:00:00`);
+
+    if (isNaN(data.getTime())) return "Data inválida";
+
+    return data.toLocaleDateString("pt-BR");
 }
 
 function renderRanking(itens) {
