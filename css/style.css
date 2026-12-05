@@ -671,3 +671,132 @@ button { cursor: pointer; }
         gap: 12px;
     }
 }
+
+/* =====================================
+   GESTÃO DE PRODUTOS
+===================================== */
+
+#painel-gestao-produtos {
+    background: #f4f5f7;
+    color: #252525;
+}
+
+#painel-gestao-produtos .produtos-admin-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+#painel-gestao-produtos .produtos-admin-sair {
+    background: #b42318;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+#painel-gestao-produtos .produtos-admin-novo {
+    background: #171717;
+    color: white;
+    border: none;
+    padding: 13px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-bottom: 20px;
+}
+
+#painel-gestao-produtos #formulario-gestao-produtos {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    margin-bottom: 24px;
+}
+
+#painel-gestao-produtos #formulario-gestao-produtos label {
+    display: block;
+    margin: 15px 0;
+    font-weight: 600;
+}
+
+#painel-gestao-produtos #formulario-gestao-produtos input,
+#painel-gestao-produtos #formulario-gestao-produtos textarea,
+#painel-gestao-produtos #formulario-gestao-produtos select {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    margin-top: 7px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font: inherit;
+}
+
+#painel-gestao-produtos .produtos-admin-ajuda {
+    color: #666;
+    font-size: 13px;
+}
+
+#painel-gestao-produtos .produtos-admin-acoes {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+#painel-gestao-produtos .produtos-admin-acoes button,
+#painel-gestao-produtos .produto-admin-acoes-card button {
+    padding: 11px 16px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+#painel-gestao-produtos #btn-salvar-produto {
+    background: #171717;
+    color: white;
+}
+
+#painel-gestao-produtos .produto-admin-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    background: white;
+    border: 1px solid #e8e8e8;
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 12px;
+}
+
+#painel-gestao-produtos .produto-admin-card p {
+    margin: 7px 0;
+}
+
+#painel-gestao-produtos .produto-admin-acoes-card {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+#painel-gestao-produtos .produto-admin-acoes-card button:first-child {
+    background: #e5b900;
+    color: #171717;
+}
+
+#painel-gestao-produtos .produto-admin-acoes-card button:last-child {
+    background: #eee;
+    color: #333;
+}
+
+@media (max-width: 600px) {
+    #painel-gestao-produtos .produtos-admin-topo {
+        align-items: flex-start;
+    }
+
+    #painel-gestao-produtos .produto-admin-card {
+        align-items: flex-start;
+    }
+}

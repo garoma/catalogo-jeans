@@ -1,5 +1,6 @@
 
-const CACHE_NAME = "joker-jeans-v1";
+// const CACHE_NAME = "joker-jeans-v1";
+const CACHE_NAME = "joker-jeans-v2";
 
 const ARQUIVOS_CACHE = [
     "./",
@@ -33,7 +34,7 @@ self.addEventListener("activate", event => {
     );
 });
 
-// Requisições: não armazena dados do Supabase ou de outros domínios
+// Requisições
 self.addEventListener("fetch", event => {
     const requisicao = event.request;
     const url = new URL(requisicao.url);
@@ -41,22 +42,44 @@ self.addEventListener("fetch", event => {
     if (requisicao.method !== "GET") return;
     if (url.origin !== self.location.origin) return;
 
-    // Navegação: tenta buscar a página na rede primeiro
+    // Navegação: sempre tenta buscar a versão mais recente
     if (requisicao.mode === "navigate") {
         event.respondWith(
             fetch(requisicao)
-                .then(resposta => {
-                    return resposta;
-                })
                 .catch(() => caches.match("./index.html"))
         );
         return;
     }
 
-    // Arquivos estáticos: usa o cache quando disponível
+    // CSS e JavaScript: prioriza sempre a versão da rede
+    if (
+        url.pathname.endsWith(".css") ||
+        url.pathname.endsWith(".js")
+    ) {
+        event.respondWith(
+            fetch(requisicao)
+                .then(resposta => {
+                    if (resposta.ok) {
+                        const copia = resposta.clone();
+
+                        caches.open(CACHE_NAME).then(cache => {
+                            cache.put(requisicao, copia);
+                        });
+                    }
+
+                    return resposta;
+                })
+                .catch(() => caches.match(requisicao))
+        );
+
+        return;
+    }
+
+    // Demais arquivos: utiliza o cache quando disponível
     event.respondWith(
-        caches.match(requisicao).then(respostaCache => {
-            return respostaCache || fetch(requisicao);
-        })
+        caches.match(requisicao)
+            .then(respostaCache => {
+                return respostaCache || fetch(requisicao);
+            })
     );
 });

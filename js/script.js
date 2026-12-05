@@ -17,105 +17,143 @@ let produtos = [];
 let sessaoAdmin = false;
 let abrirGestaoAposLogin = false;
 
-// PRODUTOS
-// const produtos = [
-//     {
-//         nome: "Colete de Manga",
-//         descricao: "Colete jeans feminino de manga curta, moderno e elegante. Perfeito para compor looks casuais e estilosos em diversas ocasiões. Confortável, versátil e fácil de combinar com shorts, saias ou calças, trazendo um toque fashion ao visual.",
-//         preco: "R$ 35,00",
-//         midias: [
-//             {tipo: "img", src: "images/produtos/produto7-1.jpeg"},
-//             {tipo: "img", src: "images/produtos/produto7-2.jpeg"},
-//             {tipo: "img", src: "images/produtos/produto7-3.jpeg"},
-//             {tipo: "img", src: "images/produtos/produto8-1.jpeg"},
-//             {tipo: "img", src: "images/produtos/produto8-2.jpeg"},
-//             {tipo: "img", src: "images/produtos/produto8-3.jpeg"}
-//         ],
-//         tamanhos: "P, M, G, GG",
-//         grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
-//     },
-//     {
-//         nome: "Calça Jeans Mon",
-//         descricao: "Calça jeans moderna com cintura alta que valoriza a silhueta e proporciona um caimento elegante. Confeccionada em jeans azul escuro, é versátil e fácil de combinar, perfeita para looks casuais ou mais sofisticados com muito conforto e estilo. 👖✨",
-//         preco: "R$ 35,00",
-//         midias: [
-//             {tipo: "img", src: "images/produtos/produto9-1.jpeg"},
-//             {tipo: "img", src: "images/produtos/produto9-2.jpeg"},
-//             {tipo: "img", src: "images/produtos/produto9-3.jpeg"},
-//             {tipo: "img", src: "images/produtos/produto10-1.jpeg"},
-//             {tipo: "img", src: "images/produtos/produto10-2.jpeg"},
-//             {tipo: "img", src: "images/produtos/produto10-3.jpeg"}
-//         ],
-//         tamanhos: "34, 36, 38, 40, 42, 44",
-//         grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
-//     },
-//     {
-//         nome: "Calça Jeans Skinny",
-//         descricao: "Calça jeans skinny feminina com modelagem que valoriza a silhueta, oferecendo um caimento perfeito ao corpo. Confeccionada em jeans de alta qualidade, possui toque macio, excelente elasticidade e conforto para o uso diário.",
-//         preco: "R$ 28,00",
-//         midias: [
-//             {tipo: "img", src: "images/produtos/produto1-1.jpeg"},
-//             {tipo: "img", src: "images/produtos/produto1-2.jpeg"},
-//             {tipo: "img", src: "images/produtos/produto1-3.jpeg"},
-//             {tipo: "img", src: "images/produtos/produto2-1.jpeg"},
-//             {tipo: "img", src: "images/produtos/produto2-2.jpeg"},
-//             {tipo: "img", src: "images/produtos/produto2-3.jpeg"}
-//         ],
-//         tamanhos: "36, 38, 40, 42, 44, 46",
-//         grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
-//     },
-//     {
-//         nome: "Saia Jeans Curta",
-//         descricao: "Saia jeans feminina curta com modelagem moderna e caimento impecável, ideal para valorizar a silhueta com conforto e estilo. Confeccionada em jeans de alta qualidade, possui estrutura firme, toque macio e excelente durabilidade.",
-//         preco: "R$ 20,00",
-//         midias: [
-//             {tipo: "img", src: "images/produtos/produto3-1.jpeg"},
-//             {tipo: "img", src: "images/produtos/produto3-2.jpeg"},
-//             {tipo: "img", src: "images/produtos/produto4-1.jpeg"},
-//             {tipo: "img", src: "images/produtos/produto4-2.jpeg"}
-//         ],
-//         tamanhos: "36, 38, 40, 42, 44, 46",
-//         grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
-//     },
-//     {
-//         nome: "Calça Jeans Pantalona de Elástico",
-//         descricao: "Calça jeans feminina wide leg com modelagem moderna e caimento impecável. Possui cintura média/alta que valoriza a silhueta e pernas amplas que garantem conforto e estilo. Confeccionada em jeans de alta qualidade, ideal para compor looks casuais ou fashionistas.",
-//         preco: "R$ 30,00",
-//         midias: [{tipo: "video", src: "images/videos/produto1.mp4"}],
-//         tamanhos: "36, 38, 40, 42, 44, 46",
-//         grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
-//     },
-//     {
-//         nome: "Calça Jeans Wide Leg",
-//         descricao: "Calça jeans wide leg com excelente caimento traseiro, valorizando o quadril e garantindo ajuste perfeito. Modelagem moderna com acabamento de qualidade, ideal para quem busca estilo aliado ao conforto.",
-//         preco: "R$ 35,00",
-//         midias: [
-//             {tipo: "video", src: "images/videos/produto2.mp4"},
-//             {tipo: "video", src: "images/videos/produto3.mp4"}
-//         ],
-//         tamanhos: "36, 38, 40, 42, 44, 46",
-//         grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
-//     },
-//     {
-//         nome: "Short Meia Cocha Feminino",
-//         descricao: "Short jeans feminino com modelagem justa e confortável, ideal para looks modernos e sensuais. Confeccionado em jeans de qualidade, valoriza as curvas sem perder o conforto.",
-//         preco: "R$ 22,00",
-//         midias: [{tipo: "video", src: "images/videos/produto4.mp4"}],
-//         tamanhos: "36, 38, 40, 42, 44, 46",
-//         grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
-//     },
-//     {
-//         nome: "Calça Jeans Flare",
-//         descricao: "Calça jeans feminina flare, com modelagem que alonga a silhueta e proporciona um visual elegante. Possui cintura média/alta e acabamento impecável, ideal para quem busca sofisticação no dia a dia.",
-//         preco: "R$ 28,00",
-//         midias: [
-//             { tipo: "video", src: "images/videos/produto5.mp4" },
-//             { tipo: "video", src: "images/videos/produto6.mp4" }
-//         ],
-//         tamanhos: "36, 38, 40, 42, 44, 46",
-//         grades: Array.from({ length: 30 }, (_, i) => `${i + 1}`)
-//     }
-// ];
+// =====================================
+// CONTROLE DE SESSÃO ADMINISTRATIVA
+// =====================================
+
+const CHAVE_SESSAO_ADMIN = "joker_admin_expira_em";
+const CHAVE_SESSAO_TEMPORARIA = "joker_admin_sessao_temporaria";
+
+let temporizadorSessaoAdmin = null;
+
+function limparPreferenciaSessaoAdmin() {
+    localStorage.removeItem(CHAVE_SESSAO_ADMIN);
+    sessionStorage.removeItem(CHAVE_SESSAO_TEMPORARIA);
+
+    if (temporizadorSessaoAdmin) {
+        clearTimeout(temporizadorSessaoAdmin);
+        temporizadorSessaoAdmin = null;
+    }
+}
+
+function registrarPreferenciaSessaoAdmin(manterConectado) {
+
+    if (temporizadorSessaoAdmin) {
+        clearTimeout(temporizadorSessaoAdmin);
+    }
+
+    sessionStorage.setItem(CHAVE_SESSAO_TEMPORARIA, "true");
+
+    if (!manterConectado) {
+        localStorage.removeItem(CHAVE_SESSAO_ADMIN);
+        return;
+    }
+
+    const expiracao = Date.now() + (24 * 60 * 60 * 1000);
+
+    localStorage.setItem(CHAVE_SESSAO_ADMIN, String(expiracao));
+
+    temporizadorSessaoAdmin = setTimeout(
+        encerrarSessaoAdminExpirada,
+        24 * 60 * 60 * 1000
+    );
+}
+
+async function encerrarSessaoAdminExpirada() {
+
+    limparPreferenciaSessaoAdmin();
+
+    await supabaseClient.auth.signOut();
+
+    sessaoAdmin = false;
+
+    mostrarAreaAnalise(false);
+
+    const loginGestao = document.getElementById("login-gestao-pedidos");
+    const conteudoGestao = document.getElementById("conteudo-gestao-pedidos");
+
+    if (loginGestao) loginGestao.hidden = false;
+    if (conteudoGestao) conteudoGestao.hidden = true;
+}
+
+async function validarAcessoAdminSalvo() {
+
+    const expiracaoSalva = localStorage.getItem(CHAVE_SESSAO_ADMIN);
+    const sessaoTemporaria =
+        sessionStorage.getItem(CHAVE_SESSAO_TEMPORARIA) === "true";
+
+    // Se existe prazo de 24 horas e ele venceu, encerra o acesso.
+    if (expiracaoSalva !== null) {
+
+        const expiracao = Number(expiracaoSalva);
+
+        if (!Number.isFinite(expiracao) || Date.now() >= expiracao) {
+
+            limparPreferenciaSessaoAdmin();
+
+            await supabaseClient.auth.signOut();
+
+            sessaoAdmin = false;
+            return false;
+        }
+
+        // Restaura o temporizador após atualizar ou reabrir a página.
+        if (temporizadorSessaoAdmin) {
+            clearTimeout(temporizadorSessaoAdmin);
+        }
+
+        temporizadorSessaoAdmin = setTimeout(
+            encerrarSessaoAdminExpirada,
+            expiracao - Date.now()
+        );
+
+    } else if (!sessaoTemporaria) {
+
+        // Sem opção marcada e sem sessão temporária, exige login.
+        await supabaseClient.auth.signOut();
+
+        sessaoAdmin = false;
+        return false;
+    }
+
+    try {
+
+        const { data, error } =
+            await supabaseClient.auth.getSession();
+
+        if (error || !data.session) {
+            limparPreferenciaSessaoAdmin();
+            sessaoAdmin = false;
+            return false;
+        }
+
+        // Confirma novamente a autorização no servidor.
+        const { data: resultado, error: erroFuncao } =
+            await supabaseClient.functions.invoke(
+                "listar-pedidos-analise"
+            );
+
+        if (erroFuncao || !resultado?.sucesso) {
+
+            await supabaseClient.auth.signOut();
+
+            limparPreferenciaSessaoAdmin();
+
+            sessaoAdmin = false;
+            return false;
+        }
+
+        sessaoAdmin = true;
+        return true;
+
+    } catch (erro) {
+
+        console.error("Erro ao validar sessão administrativa:", erro);
+
+        sessaoAdmin = false;
+        return false;
+    }
+}
 
 let carrinho = [];
 let currentProduct = null;
@@ -248,6 +286,109 @@ async function restaurarSessaoAdmin() {
     }
 }
 
+// =====================================
+// MODAL FLUTUANTE DAS ANÁLISES
+// =====================================
+
+function criarModalRespostaAnalise() {
+    let modal = document.getElementById("modal-resposta-analise");
+
+    if (modal) return modal;
+
+    modal = document.createElement("div");
+    modal.id = "modal-resposta-analise";
+
+    modal.style.cssText = `
+        position: fixed;
+        inset: 0;
+        z-index: 20000;
+        background: rgba(0, 0, 0, 0.65);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        box-sizing: border-box;
+    `;
+
+    modal.innerHTML = `
+        <div style="
+            background: #fff;
+            width: 100%;
+            max-width: 650px;
+            max-height: 85vh;
+            overflow-y: auto;
+            border-radius: 14px;
+            padding: 22px;
+            box-sizing: border-box;
+            position: relative;
+        ">
+            <div style="
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 12px;
+                margin-bottom: 18px;
+            ">
+                <h3 style="margin: 0;">Resultado da análise</h3>
+
+                <button
+                    type="button"
+                    id="fechar-modal-resposta-analise"
+                    style="
+                        border: none;
+                        background: #eee;
+                        border-radius: 50%;
+                        width: 36px;
+                        height: 36px;
+                        font-size: 24px;
+                        cursor: pointer;
+                    "
+                    aria-label="Fechar"
+                >&times;</button>
+            </div>
+
+            <div id="conteudo-modal-resposta-analise"></div>
+        </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    modal.addEventListener("click", event => {
+        if (event.target === modal) {
+            fecharModalRespostaAnalise();
+        }
+    });
+
+    document.getElementById("fechar-modal-resposta-analise")
+        .addEventListener("click", fecharModalRespostaAnalise);
+
+    return modal;
+}
+
+function abrirModalRespostaAnalise() {
+    const resultado = document.getElementById("resultado-analise");
+
+    if (!resultado) return;
+
+    const modal = criarModalRespostaAnalise();
+
+    document.getElementById("conteudo-modal-resposta-analise")
+        .innerHTML = resultado.innerHTML;
+
+    modal.style.display = "flex";
+}
+
+function fecharModalRespostaAnalise() {
+    const modal = document.getElementById("modal-resposta-analise");
+
+    if (modal) {
+        modal.style.display = "none";
+    }
+}
+
+
+
+
 async function init() {
 
     // Primeiro carrega os produtos do Supabase.
@@ -282,6 +423,40 @@ async function init() {
             fecharAnalise();
         }
     });
+
+    // Abre o modal depois que a análise terminar.
+document.getElementById("painel-analise")
+    .addEventListener("click", event => {
+
+        const alvo = event.target instanceof Element
+            ? event.target
+            : event.target.parentElement;
+
+        const botao = alvo?.closest(
+            'button[onclick^="executarAnalise("]'
+        );
+
+        if (!botao) return;
+
+        setTimeout(() => {
+            abrirModalRespostaAnalise();
+        }, 0);
+    });
+
+    // ESC fecha somente o modal de resposta,
+    // sem fechar o painel de análise.
+    document.addEventListener("keydown", event => {
+
+        if (event.key !== "Escape") return;
+
+        const modal = document.getElementById("modal-resposta-analise");
+
+        if (modal && modal.style.display === "flex") {
+            fecharModalRespostaAnalise();
+            event.stopImmediatePropagation();
+        }
+
+    }, true);
 
     // Fechar modal clicando fora.
     document.getElementById("modal")
@@ -691,50 +866,10 @@ async function abrirAnalise() {
 
     limparResultadoAnalise();
 
-    // Manter o e-mail preenchido e limpar somente a senha
     document.getElementById("login-analise-senha").value = "";
     document.getElementById("login-analise-mensagem").textContent = "";
 
-    let logado = false;
-
-    try {
-        // Verifica sessão real do Supabase
-        const { data, error } =
-            await supabaseClient.auth.getSession();
-
-        if (!error && data.session) {
-
-            // Confirma novamente a autorização administrativa
-            const { data: resultado, error: erroFuncao } =
-                await supabaseClient.functions.invoke(
-                    "listar-pedidos-analise"
-                );
-
-            logado = !erroFuncao && resultado?.sucesso === true;
-        }
-
-        if (!logado) {
-            sessionStorage.removeItem("joker_admin_logado");
-            sessaoAdmin = false;
-
-            // Se havia sessão, mas não era administrador, encerra.
-            if (data?.session) {
-                await supabaseClient.auth.signOut();
-            }
-
-        } else {
-            sessaoAdmin = true;
-            sessionStorage.setItem("joker_admin_logado", "true");
-        }
-
-    } catch (erro) {
-        console.error("Erro ao validar sessão administrativa:", erro);
-
-        logado = false;
-        sessaoAdmin = false;
-
-        sessionStorage.removeItem("joker_admin_logado");
-    }
+    const logado = await validarAcessoAdminSalvo();
 
     mostrarAreaAnalise(logado);
 
@@ -786,6 +921,10 @@ async function entrarPainelAnalise(event) {
         // 3. Acesso administrativo autorizado
         sessaoAdmin = true;
 
+        registrarPreferenciaSessaoAdmin(
+            document.getElementById("manter-conectado-analise").checked
+        );
+
         sessionStorage.setItem("joker_admin_logado", "true");
 
         mensagem.textContent = "";
@@ -831,6 +970,7 @@ function mostrarAreaAnalise(logado) {
 async function sairPainelAnalise() {
     try {
         await supabaseClient.auth.signOut();
+        limparPreferenciaSessaoAdmin();
 
         sessaoAdmin = false;
 
@@ -870,6 +1010,364 @@ function limparResultadoAnalise() {
         `<p class="analise-instrucao">Escolha uma pergunta para consultar os pedidos finalizados.</p>`;
 }
 
+// ================================
+// GESTÃO DE PRODUTOS
+// ================================
+
+async function abrirGestaoProdutos() {
+    document.getElementById("painel-gestao-produtos")
+        .classList.add("active");
+
+    document.body.style.overflow = "hidden";
+
+    document.getElementById("conteudo-gestao-produtos").hidden = true;
+    document.getElementById("login-gestao-produtos").hidden = false;
+
+    document.getElementById("login-produtos-senha").value = "";
+    document.getElementById("login-produtos-mensagem").textContent = "";
+
+    sessaoAdmin = false;
+}
+
+function fecharGestaoProdutos() {
+    document.getElementById("painel-gestao-produtos")
+        .classList.remove("active");
+
+    document.body.style.overflow = "";
+}
+
+async function entrarGestaoProdutos(event) {
+    event.preventDefault();
+
+    const email = document.getElementById("login-produtos-email").value.trim();
+    const senha = document.getElementById("login-produtos-senha").value;
+    const mensagem = document.getElementById("login-produtos-mensagem");
+    const botao = document.getElementById("btn-entrar-produtos");
+
+    mensagem.textContent = "Validando acesso...";
+    botao.disabled = true;
+
+    try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({
+            email,
+            password: senha
+        });
+
+        if (error || !data.session) {
+            mensagem.textContent = "Usuário ou senha incorretos.";
+            return;
+        }
+
+        const { data: resultado, error: erroFuncao } =
+            await supabaseClient.functions.invoke("listar-pedidos-analise");
+
+        if (erroFuncao || !resultado?.sucesso) {
+            await supabaseClient.auth.signOut();
+
+            mensagem.textContent =
+                "Usuário autenticado, mas sem autorização administrativa.";
+
+            return;
+        }
+
+        sessaoAdmin = true;
+
+        await carregarGestaoProdutos();
+
+        document.getElementById("login-gestao-produtos").hidden = true;
+        document.getElementById("conteudo-gestao-produtos").hidden = false;
+
+        mensagem.textContent = "";
+
+    } catch (erro) {
+        console.error("Erro no login dos produtos:", erro);
+        mensagem.textContent = "Não foi possível acessar. Tente novamente.";
+
+    } finally {
+        botao.disabled = false;
+    }
+}
+
+async function sairGestaoProdutos() {
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+        alert("Não foi possível sair do painel.");
+        return;
+    }
+
+    sessaoAdmin = false;
+
+    document.getElementById("conteudo-gestao-produtos").hidden = true;
+    document.getElementById("login-gestao-produtos").hidden = false;
+    document.getElementById("login-produtos-senha").value = "";
+    document.getElementById("login-produtos-mensagem").textContent = "";
+}
+
+async function carregarGestaoProdutos() {
+    const lista = document.getElementById("lista-gestao-produtos");
+
+    lista.innerHTML = "<p>Carregando produtos...</p>";
+
+    try {
+        const { data, error } = await supabaseClient
+            .from("produtos")
+            .select(`
+                id,
+                codigo,
+                nome,
+                descricao,
+                categoria,
+                preco_venda,
+                midias,
+                tamanhos,
+                grades_maximas,
+                ativo
+            `)
+            .order("codigo");
+
+        if (error) throw error;
+
+        renderizarGestaoProdutos(data || []);
+
+    } catch (erro) {
+        console.error("Erro ao consultar produtos:", erro);
+
+        lista.innerHTML =
+            "<p>Não foi possível carregar os produtos.</p>";
+
+        throw erro;
+    }
+}
+
+function renderizarGestaoProdutos(listaProdutos) {
+    const lista = document.getElementById("lista-gestao-produtos");
+
+    if (!listaProdutos.length) {
+        lista.innerHTML = "<p>Nenhum produto cadastrado.</p>";
+        return;
+    }
+
+    lista.innerHTML = listaProdutos.map(produto => `
+        <article class="produto-admin-card">
+            <div>
+                <strong>${escaparTextoPedido(produto.codigo)} -
+                    ${escaparTextoPedido(produto.nome)}</strong>
+
+                <p>${escaparTextoPedido(produto.categoria || "")}</p>
+
+                <p>${dinheiro(produto.preco_venda)}</p>
+
+                <small>
+                    ${produto.ativo ? "Ativo" : "Inativo"}
+                </small>
+            </div>
+
+            <div class="produto-admin-acoes-card">
+                <button type="button"
+                    onclick="editarProduto('${produto.id}')">
+                    Editar
+                </button>
+
+                <button type="button"
+                    onclick="alterarAtivoProduto('${produto.id}', ${!produto.ativo})">
+                    ${produto.ativo ? "Desativar" : "Ativar"}
+                </button>
+            </div>
+        </article>
+    `).join("");
+}
+
+function novoProduto() {
+    limparFormularioProduto();
+
+    document.getElementById("titulo-form-produto").textContent =
+        "Novo produto";
+
+    document.getElementById("formulario-gestao-produtos").hidden = false;
+}
+
+async function editarProduto(id) {
+    const { data, error } = await supabaseClient
+        .from("produtos")
+        .select("*")
+        .eq("id", id)
+        .single();
+
+    if (error) {
+        console.error(error);
+        alert("Não foi possível carregar o produto.");
+        return;
+    }
+
+    document.getElementById("produto-admin-id").value = data.id;
+    document.getElementById("produto-admin-codigo").value = data.codigo || "";
+    document.getElementById("produto-admin-nome").value = data.nome || "";
+    document.getElementById("produto-admin-descricao").value = data.descricao || "";
+    document.getElementById("produto-admin-categoria").value = data.categoria || "";
+    document.getElementById("produto-admin-preco").value = data.preco_venda || "";
+    document.getElementById("produto-admin-tamanhos").value = data.tamanhos || "";
+    document.getElementById("produto-admin-grades").value = data.grades_maximas || 30;
+
+    const midias = Array.isArray(data.midias) ? data.midias : [];
+
+    document.getElementById("produto-admin-midias").value =
+        midias.map(m => `${m.tipo}|${m.src}`).join("\n");
+
+    document.getElementById("titulo-form-produto").textContent =
+        "Alterar produto";
+
+    document.getElementById("produto-admin-mensagem").textContent = "";
+
+    document.getElementById("formulario-gestao-produtos").hidden = false;
+
+    document.getElementById("formulario-gestao-produtos")
+        .scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function obterMidiasFormulario() {
+    const texto = document.getElementById("produto-admin-midias").value;
+
+    return texto.split("\n")
+        .map(linha => linha.trim())
+        .filter(Boolean)
+        .map(linha => {
+            const separador = linha.indexOf("|");
+
+            if (separador === -1) {
+                throw new Error(
+                    "Formato de mídia inválido. Use img|caminho ou video|caminho."
+                );
+            }
+
+            const tipo = linha.substring(0, separador).trim().toLowerCase();
+            const src = linha.substring(separador + 1).trim();
+
+            if (!["img", "video"].includes(tipo) || !src) {
+                throw new Error(
+                    "Mídia inválida. Confira o tipo e o caminho informado."
+                );
+            }
+
+            return { tipo, src };
+        });
+}
+
+async function salvarProduto(event) {
+    event.preventDefault();
+
+    if (!sessaoAdmin) {
+        alert("Faça login novamente.");
+        return;
+    }
+
+    const botao = document.getElementById("btn-salvar-produto");
+    const mensagem = document.getElementById("produto-admin-mensagem");
+
+    botao.disabled = true;
+    mensagem.textContent = "Salvando produto...";
+
+    try {
+        const id = document.getElementById("produto-admin-id").value;
+
+        const produto = {
+            codigo: document.getElementById("produto-admin-codigo").value.trim(),
+            nome: document.getElementById("produto-admin-nome").value.trim(),
+            descricao: document.getElementById("produto-admin-descricao").value.trim(),
+            categoria: document.getElementById("produto-admin-categoria").value,
+            preco_venda: Number(document.getElementById("produto-admin-preco").value),
+            tamanhos: document.getElementById("produto-admin-tamanhos").value.trim(),
+            grades_maximas: Number(document.getElementById("produto-admin-grades").value),
+            midias: obterMidiasFormulario(),
+            ativo: true
+        };
+
+        if (!produto.codigo || !produto.nome || !produto.tamanhos ||
+            !Number.isFinite(produto.preco_venda) ||
+            produto.preco_venda < 0 ||
+            !Number.isInteger(produto.grades_maximas) ||
+            produto.grades_maximas < 1) {
+            throw new Error("Confira os campos obrigatórios do produto.");
+        }
+
+        let resultado;
+
+        if (id) {
+            // Mantém o estado ativo/inativo atual na edição.
+            delete produto.ativo;
+
+            resultado = await supabaseClient
+                .from("produtos")
+                .update(produto)
+                .eq("id", id);
+        } else {
+            resultado = await supabaseClient
+                .from("produtos")
+                .insert(produto);
+        }
+
+        if (resultado.error) throw resultado.error;
+
+        mensagem.textContent = "Produto salvo com sucesso!";
+
+        await carregarGestaoProdutos();
+        await carregarProdutos();
+
+        limparFormularioProduto();
+
+        document.getElementById("formulario-gestao-produtos").hidden = true;
+
+    } catch (erro) {
+        console.error("Erro ao salvar produto:", erro);
+        mensagem.textContent = erro.message || "Não foi possível salvar o produto.";
+
+    } finally {
+        botao.disabled = false;
+    }
+}
+
+async function alterarAtivoProduto(id, ativo) {
+    const acao = ativo ? "ativar" : "desativar";
+
+    if (!confirm(`Confirma ${acao} este produto?`)) {
+        return;
+    }
+
+    try {
+        const { error } = await supabaseClient
+            .from("produtos")
+            .update({ ativo })
+            .eq("id", id);
+
+        if (error) throw error;
+
+        await carregarGestaoProdutos();
+        await carregarProdutos();
+
+    } catch (erro) {
+        console.error("Erro ao alterar produto:", erro);
+        alert("Não foi possível alterar o produto.");
+    }
+}
+
+function cancelarEdicaoProduto() {
+    limparFormularioProduto();
+
+    document.getElementById("formulario-gestao-produtos").hidden = true;
+}
+
+function limparFormularioProduto() {
+    document.getElementById("produto-admin-id").value = "";
+    document.getElementById("produto-admin-codigo").value = "";
+    document.getElementById("produto-admin-nome").value = "";
+    document.getElementById("produto-admin-descricao").value = "";
+    document.getElementById("produto-admin-categoria").value = "";
+    document.getElementById("produto-admin-preco").value = "";
+    document.getElementById("produto-admin-tamanhos").value = "";
+    document.getElementById("produto-admin-grades").value = "30";
+    document.getElementById("produto-admin-midias").value = "";
+    document.getElementById("produto-admin-mensagem").textContent = "";
+}
 
 // ================================
 // GESTÃO DE PEDIDOS
@@ -882,20 +1380,29 @@ async function abrirGestaoPedidos() {
     const login = document.getElementById("login-gestao-pedidos");
     const conteudo = document.getElementById("conteudo-gestao-pedidos");
 
-    // Limpar os campos de login
-    //document.getElementById("login-gestao-email").value = "";
+    painel.classList.add("active");
+
+    document.body.style.overflow = "hidden";
+
     document.getElementById("login-gestao-senha").value = "";
     document.getElementById("login-gestao-mensagem").textContent = "";
 
-    painel.classList.add("active");
-    document.body.style.overflow = "hidden";
+    const logado = await validarAcessoAdminSalvo();
 
-    // Sempre exigir novo login
-    conteudo.hidden = true;
-    login.hidden = false;
+    if (logado) {
 
-    sessaoAdmin = false;
+        login.hidden = true;
+        conteudo.hidden = false;
 
+        await carregarGestaoPedidos();
+
+    } else {
+
+        conteudo.hidden = true;
+        login.hidden = false;
+
+        sessaoAdmin = false;
+    }
 }
 
 async function entrarGestaoPedidos(event) {
@@ -947,6 +1454,10 @@ async function entrarGestaoPedidos(event) {
         // 3. Administrador autorizado.
         sessaoAdmin = true;
 
+        registrarPreferenciaSessaoAdmin(
+            document.getElementById("manter-conectado-gestao").checked
+        );
+
         // 4. Carregar os pedidos.
         await carregarGestaoPedidos();
 
@@ -968,6 +1479,26 @@ async function entrarGestaoPedidos(event) {
 
         botao.disabled = false;
     }
+}
+
+async function sairGestaoPedidos() {
+
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+        alert("Não foi possível encerrar a sessão.");
+        console.error(error);
+        return;
+    }
+
+    sessaoAdmin = false;
+
+    document.getElementById("conteudo-gestao-pedidos").hidden = true;
+    document.getElementById("login-gestao-pedidos").hidden = false;
+
+    document.getElementById("login-gestao-email").value = "";
+    document.getElementById("login-gestao-senha").value = "";
+    document.getElementById("login-gestao-mensagem").textContent = "";
 }
 
 function fecharGestaoPedidos() {
@@ -2457,6 +2988,26 @@ function exportarPedidos() {
     link.click();
 
     URL.revokeObjectURL(url);
+}
+
+async function sairGestaoPedidos() {
+    try {
+        await supabaseClient.auth.signOut();
+
+        sessaoAdmin = false;
+
+        document.getElementById("conteudo-gestao-pedidos").hidden = true;
+        document.getElementById("login-gestao-pedidos").hidden = false;
+
+        document.getElementById("btn-sair-gestao").hidden = true;
+
+        document.getElementById("login-gestao-senha").value = "";
+        document.getElementById("login-gestao-mensagem").textContent = "";
+
+    } catch (erro) {
+        console.error("Erro ao sair da Gestão de Pedidos:", erro);
+        alert("Não foi possível encerrar a sessão.");
+    }
 }
 
 // ================================
