@@ -365,82 +365,6 @@
         </div>
     </div>
 
-    <!-- PAINEL DE GESTÃO DE PRODUTOS -->
-    <div class="painel-gestao-pedidos" id="painel-gestao-produtos">
-
-        <div class="gestao-pedidos-cabecalho">
-            <div>
-                <span class="gestao-pedidos-etiqueta">JOKER JEANS</span>
-                <h2>Gestão de Produtos</h2>
-                <p>Cadastre, consulte e atualize os produtos da loja.</p>
-            </div>
-
-            <button class="gestao-pedidos-fechar"
-                    onclick="fecharGestaoProdutos()"
-                    aria-label="Fechar">×</button>
-        </div>
-
-        <section id="login-gestao-produtos"
-                 class="login-gestao-pedidos">
-
-            <h3>Acesso restrito</h3>
-            <p>Entre com seu usuário e senha administrativos.</p>
-
-            <form onsubmit="entrarGestaoProdutos(event)">
-
-                <label>
-                    Usuário
-                    <input id="login-produtos-email"
-                           type="text"
-                           autocomplete="username"
-                           required
-                           placeholder="Digite seu usuário">
-                </label>
-
-                <label>
-                    Senha
-                    <input id="login-produtos-senha"
-                           type="password"
-                           autocomplete="current-password"
-                           required
-                           placeholder="Digite sua senha">
-                </label>
-
-                <button id="btn-entrar-produtos" type="submit">
-                    Entrar
-                </button>
-
-                <p id="login-produtos-mensagem" role="alert"></p>
-
-            </form>
-        </section>
-
-        <div id="conteudo-gestao-produtos"
-             class="gestao-pedidos-conteudo"
-             hidden>
-
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
-                <h3>Produtos cadastrados</h3>
-
-                <button type="button"
-                        onclick="sairGestaoProdutos()"
-                        style="background:#b42318;color:white;border:none;padding:10px 20px;border-radius:8px;">
-                    Sair
-                </button>
-            </div>
-
-            <button type="button" onclick="novoProduto()">
-                + Novo produto
-            </button>
-
-            <div id="lista-gestao-produtos">
-                <p>Carregando produtos...</p>
-            </div>
-
-        </div>
-
-    </div>
-
     <!-- PAINEL DE GESTÃO DE PEDIDOS -->
     <div class="painel-gestao-pedidos" id="painel-gestao-pedidos">
 
@@ -562,9 +486,9 @@
             <span>🛍️ <b id="cart-count">0</b></span>Meu pedido
         </button>
 
-        <!-- <button onclick="abrirGestaoProdutos()" class="nav-gestao-produtos">
+        <button onclick="abrirGestaoProdutos()" class="nav-gestao-produtos">
             <span>👖</span>Produtos
-        </button> -->
+        </button>
 
         <button onclick="abrirGestaoPedidos()" class="nav-gestao-pedidos">
             <span>📋</span>Pedidos
@@ -620,6 +544,13 @@
                         required
                         placeholder="Digite sua senha">
                 </label>
+
+                <div id="opcao-manter-produtos">
+                    <input
+                        type="checkbox"
+                        id="manter-conectado-produtos">
+                    <span>Manter conectado por 1 dia</span>
+                </div>
 
                 <button id="btn-entrar-produtos" type="submit">
                     Entrar
@@ -713,18 +644,6 @@
                             value="30"
                             required>
                     </label>
-
-                    <label>
-                        Mídias do produto
-                        <textarea id="produto-admin-midias"
-                                rows="6"
-                                placeholder="img|images/produtos/foto1.jpg&#10;video|images/videos/video1.mp4"></textarea>
-                    </label>
-
-                    <p class="produtos-admin-ajuda">
-                        Informe uma mídia por linha. Use img ou video,
-                        seguido de | e do caminho do arquivo.
-                    </p>
 
                     <div class="produtos-admin-acoes">
                         <button type="submit" id="btn-salvar-produto">

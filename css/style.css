@@ -378,7 +378,7 @@ button { cursor: pointer; }
 }
 
 /* Respeita o atributo hidden mesmo com display definido */
-#painel-gestao-pedidos [hidden] {
+.painel-gestao-pedidos [hidden] {
     display: none !important;
 }
 

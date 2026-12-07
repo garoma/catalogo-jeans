@@ -59,6 +59,7 @@ function registrarPreferenciaSessaoAdmin(manterConectado) {
     );
 }
 
+
 async function encerrarSessaoAdminExpirada() {
 
     limparPreferenciaSessaoAdmin();
@@ -74,6 +75,19 @@ async function encerrarSessaoAdminExpirada() {
 
     if (loginGestao) loginGestao.hidden = false;
     if (conteudoGestao) conteudoGestao.hidden = true;
+
+    // Também encerra o acesso à Gestão de Produtos.
+    const loginProdutos = document.getElementById("login-gestao-produtos");
+    const conteudoProdutos = document.getElementById("conteudo-gestao-produtos");
+
+    if (loginProdutos) loginProdutos.hidden = false;
+    if (conteudoProdutos) conteudoProdutos.hidden = true;
+
+    const senhaProdutos = document.getElementById("login-produtos-senha");
+    const mensagemProdutos = document.getElementById("login-produtos-mensagem");
+
+    if (senhaProdutos) senhaProdutos.value = "";
+    if (mensagemProdutos) mensagemProdutos.textContent = "";
 }
 
 async function validarAcessoAdminSalvo() {
@@ -1014,19 +1028,37 @@ function limparResultadoAnalise() {
 // GESTÃO DE PRODUTOS
 // ================================
 
+
 async function abrirGestaoProdutos() {
     document.getElementById("painel-gestao-produtos")
         .classList.add("active");
 
     document.body.style.overflow = "hidden";
 
-    document.getElementById("conteudo-gestao-produtos").hidden = true;
-    document.getElementById("login-gestao-produtos").hidden = false;
+    const login = document.getElementById("login-gestao-produtos");
+    const conteudo = document.getElementById("conteudo-gestao-produtos");
+
+    login.hidden = false;
+    conteudo.hidden = true;
 
     document.getElementById("login-produtos-senha").value = "";
     document.getElementById("login-produtos-mensagem").textContent = "";
 
-    sessaoAdmin = false;
+    // Verifica se existe uma sessão administrativa válida.
+    const acessoValido = await validarAcessoAdminSalvo();
+
+    if (acessoValido) {
+        try {
+            await carregarGestaoProdutos();
+
+            login.hidden = true;
+            conteudo.hidden = false;
+
+        } catch (erro) {
+            console.error("Erro ao abrir gestão de produtos:", erro);
+        }
+    }
+    ajustarCheckboxProdutos();
 }
 
 function fecharGestaoProdutos() {
@@ -1043,6 +1075,9 @@ async function entrarGestaoProdutos(event) {
     const senha = document.getElementById("login-produtos-senha").value;
     const mensagem = document.getElementById("login-produtos-mensagem");
     const botao = document.getElementById("btn-entrar-produtos");
+
+    const manterConectado =
+        document.getElementById("manter-conectado-produtos").checked;
 
     mensagem.textContent = "Validando acesso...";
     botao.disabled = true;
@@ -1072,6 +1107,9 @@ async function entrarGestaoProdutos(event) {
 
         sessaoAdmin = true;
 
+        // Registra a preferência de conexão por até 24 horas.
+        registrarPreferenciaSessaoAdmin(manterConectado);
+
         await carregarGestaoProdutos();
 
         document.getElementById("login-gestao-produtos").hidden = true;
@@ -1089,6 +1127,8 @@ async function entrarGestaoProdutos(event) {
 }
 
 async function sairGestaoProdutos() {
+    limparPreferenciaSessaoAdmin();
+
     const { error } = await supabaseClient.auth.signOut();
 
     if (error) {
@@ -1102,6 +1142,36 @@ async function sairGestaoProdutos() {
     document.getElementById("login-gestao-produtos").hidden = false;
     document.getElementById("login-produtos-senha").value = "";
     document.getElementById("login-produtos-mensagem").textContent = "";
+
+    document.getElementById("manter-conectado-produtos").checked = false;
+}
+
+function ajustarCheckboxProdutos() {
+    const cb = document.getElementById("manter-conectado-produtos");
+
+    if (!cb) return;
+
+    const pai = cb.parentElement;
+
+    pai.style.setProperty("display", "flex", "important");
+    pai.style.setProperty("flex-direction", "row", "important");
+    pai.style.setProperty("align-items", "center", "important");
+    pai.style.setProperty("justify-content", "flex-start", "important");
+    pai.style.setProperty("white-space", "nowrap", "important");
+    pai.style.setProperty("gap", "8px", "important");
+
+    cb.style.setProperty("width", "16px", "important");
+    cb.style.setProperty("min-width", "16px", "important");
+    cb.style.setProperty("max-width", "16px", "important");
+    cb.style.setProperty("flex", "0 0 16px", "important");
+    cb.style.setProperty("margin", "0", "important");
+}
+
+function fecharGestaoProdutos() {
+    document.getElementById("painel-gestao-produtos")
+        .classList.remove("active");
+
+    document.body.style.overflow = "";
 }
 
 async function carregarGestaoProdutos() {
@@ -1110,33 +1180,31 @@ async function carregarGestaoProdutos() {
     lista.innerHTML = "<p>Carregando produtos...</p>";
 
     try {
-        const { data, error } = await supabaseClient
-            .from("produtos")
-            .select(`
-                id,
-                codigo,
-                nome,
-                descricao,
-                categoria,
-                preco_venda,
-                midias,
-                tamanhos,
-                grades_maximas,
-                ativo
-            `)
-            .order("codigo");
+        const { data, error } = await supabaseClient.functions.invoke(
+            "gerenciar-produtos",
+            {
+                body: {
+                    acao: "listar"
+                }
+            }
+        );
 
-        if (error) throw error;
+        if (error) {
+            console.error("Erro na Edge Function:", error);
+            throw error;
+        }
 
-        renderizarGestaoProdutos(data || []);
+        if (!data || !data.sucesso) {
+            throw new Error(data?.erro || "Não foi possível listar os produtos.");
+        }
+
+        renderizarGestaoProdutos(data.produtos || []);
 
     } catch (erro) {
-        console.error("Erro ao consultar produtos:", erro);
+        console.error("Erro ao carregar gestão de produtos:", erro);
 
         lista.innerHTML =
             "<p>Não foi possível carregar os produtos.</p>";
-
-        throw erro;
     }
 }
 
@@ -1209,11 +1277,6 @@ async function editarProduto(id) {
     document.getElementById("produto-admin-tamanhos").value = data.tamanhos || "";
     document.getElementById("produto-admin-grades").value = data.grades_maximas || 30;
 
-    const midias = Array.isArray(data.midias) ? data.midias : [];
-
-    document.getElementById("produto-admin-midias").value =
-        midias.map(m => `${m.tipo}|${m.src}`).join("\n");
-
     document.getElementById("titulo-form-produto").textContent =
         "Alterar produto";
 
@@ -1253,6 +1316,7 @@ function obterMidiasFormulario() {
         });
 }
 
+
 async function salvarProduto(event) {
     event.preventDefault();
 
@@ -1278,37 +1342,54 @@ async function salvarProduto(event) {
             preco_venda: Number(document.getElementById("produto-admin-preco").value),
             tamanhos: document.getElementById("produto-admin-tamanhos").value.trim(),
             grades_maximas: Number(document.getElementById("produto-admin-grades").value),
-            midias: obterMidiasFormulario(),
-            ativo: true
+            //midias: obterMidiasFormulario()
         };
 
-        if (!produto.codigo || !produto.nome || !produto.tamanhos ||
+        if (
+            !produto.codigo ||
+            !produto.nome ||
+            !produto.tamanhos ||
+            !produto.categoria ||
             !Number.isFinite(produto.preco_venda) ||
             produto.preco_venda < 0 ||
             !Number.isInteger(produto.grades_maximas) ||
-            produto.grades_maximas < 1) {
+            produto.grades_maximas < 1
+        ) {
             throw new Error("Confira os campos obrigatórios do produto.");
         }
 
-        let resultado;
+        const acao = id ? "atualizar" : "criar";
 
-        if (id) {
-            // Mantém o estado ativo/inativo atual na edição.
-            delete produto.ativo;
+        const { data, error } = await supabaseClient.functions.invoke(
+            "gerenciar-produtos",
+            {
+                body: {
+                    acao,
+                    id: id || null,
+                    produto
+                }
+            }
+        );
 
-            resultado = await supabaseClient
-                .from("produtos")
-                .update(produto)
-                .eq("id", id);
-        } else {
-            resultado = await supabaseClient
-                .from("produtos")
-                .insert(produto);
+        if (error) {
+            let detalhe = error.message;
+
+            try {
+                const resposta = await error.context.json();
+                detalhe = resposta.erro || detalhe;
+            } catch {
+                // Mantém a mensagem original se não houver resposta JSON.
+            }
+
+            throw new Error(detalhe);
         }
 
-        if (resultado.error) throw resultado.error;
+        if (!data?.sucesso) {
+            throw new Error(data?.erro || "Não foi possível salvar o produto.");
+        }
 
-        mensagem.textContent = "Produto salvo com sucesso!";
+        mensagem.textContent =
+            id ? "Produto alterado com sucesso!" : "Produto cadastrado com sucesso!";
 
         await carregarGestaoProdutos();
         await carregarProdutos();
@@ -1326,27 +1407,56 @@ async function salvarProduto(event) {
     }
 }
 
+
 async function alterarAtivoProduto(id, ativo) {
     const acao = ativo ? "ativar" : "desativar";
+
+    if (!sessaoAdmin) {
+        alert("Faça login novamente.");
+        return;
+    }
 
     if (!confirm(`Confirma ${acao} este produto?`)) {
         return;
     }
 
     try {
-        const { error } = await supabaseClient
-            .from("produtos")
-            .update({ ativo })
-            .eq("id", id);
+        const { data, error } = await supabaseClient.functions.invoke(
+            "gerenciar-produtos",
+            {
+                body: {
+                    acao: "alterar_status",
+                    id,
+                    ativo
+                }
+            }
+        );
 
-        if (error) throw error;
+        if (error) {
+            let detalhe = error.message;
+
+            try {
+                const resposta = await error.context.json();
+                detalhe = resposta.erro || detalhe;
+            } catch {
+                // Mantém a mensagem original.
+            }
+
+            throw new Error(detalhe);
+        }
+
+        if (!data?.sucesso) {
+            throw new Error(data?.erro || "Não foi possível alterar o produto.");
+        }
+
+        alert(`Produto ${ativo ? "ativado" : "desativado"} com sucesso!`);
 
         await carregarGestaoProdutos();
         await carregarProdutos();
 
     } catch (erro) {
         console.error("Erro ao alterar produto:", erro);
-        alert("Não foi possível alterar o produto.");
+        alert("Não foi possível alterar o produto: " + erro.message);
     }
 }
 
@@ -1365,7 +1475,6 @@ function limparFormularioProduto() {
     document.getElementById("produto-admin-preco").value = "";
     document.getElementById("produto-admin-tamanhos").value = "";
     document.getElementById("produto-admin-grades").value = "30";
-    document.getElementById("produto-admin-midias").value = "";
     document.getElementById("produto-admin-mensagem").textContent = "";
 }
 
@@ -3181,20 +3290,20 @@ async function carregarProdutos() {
         grid.innerHTML = "<p>Carregando produtos...</p>";
 
         const { data, error } = await supabaseClient
-            .from("produtos")
-            .select(`
-                id,
-                codigo,
-                nome,
-                descricao,
-                categoria,
-                preco_venda,
-                midias,
-                tamanhos,
-                grades_maximas
-            `)
-            .eq("ativo", true)
-            .order("codigo");
+        .from("produtos")
+        .select(`
+            id,
+            codigo,
+            nome,
+            descricao,
+            categoria,
+            preco_venda,
+            midias,
+            tamanhos,
+            grades_maximas,
+            ativo
+        `)
+        .order("codigo");
 
         if (error) throw error;
 
