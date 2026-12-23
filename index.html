@@ -645,6 +645,48 @@
                             required>
                     </label>
 
+                    <!-- UPLOAD DE IMAGENS -->
+                    <div class="campo-upload-produto">
+
+                        <label for="produto-admin-imagens">
+                            Fotos do produto
+                        </label>
+
+                        <input
+                            type="file"
+                            id="produto-admin-imagens"
+                            accept="image/jpeg,image/png,image/webp"
+                            multiple
+                            onchange="previsualizarImagensProduto(event)"
+                        >
+
+                        <small>
+                            Selecione uma ou várias imagens.
+                            Formatos JPG, PNG e WEBP.
+                        </small>
+
+                        <div id="preview-produto-imagens"></div>
+
+                        <p id="status-upload-produto" role="status"></p>
+
+                    </div>
+
+                    <div id="teste-campo-midias"
+                        style="display:block !important; visibility:visible !important; width:100%; margin:20px 0;">
+
+                        <label for="produto-admin-midias">
+                            CAMINHOS DAS IMAGENS - TESTE
+                        </label>
+
+                        <textarea
+                            id="produto-admin-midias"
+                            rows="5"
+                            style="display:block !important; visibility:visible !important; width:100%; min-height:100px; background:white; color:black; border:2px solid red;"
+                            placeholder="Teste de visualização">
+                        </textarea>
+
+                    </div>
+
                     <div class="produtos-admin-acoes">
                         <button type="submit" id="btn-salvar-produto">
                             Salvar produto
@@ -667,7 +709,6 @@
 
         </div>
     </div>
-
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/script.js"></script>

@@ -44,14 +44,45 @@ button { cursor: pointer; }
 .sem-produtos { text-align: center; padding: 35px 10px; color: var(--cinza); }
 
 /* Detalhes do produto */
+.carousel-btn {
+    position: absolute;
+    z-index: 5;
+    top: 50%;
+    transform: translateY(-50%);
+
+    width: 34px;
+    height: 34px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0;
+    line-height: 1;
+
+    border: none;
+    border-radius: 50%;
+    background: rgba(255,255,255,.9);
+    color: #222;
+    font-size: 22px;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+
+.carousel-btn.prev {
+    left: 10px;
+}
+
+.carousel-btn.next {
+    right: 10px;
+}
+
 .modal { display: none; position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,.65); overflow-y: auto; padding: 15px; }
 .modal-content { position: relative; background: white; width: 100%; max-width: 480px; margin: auto; border-radius: 15px; overflow: hidden; }
 .modal-close { position: absolute; z-index: 20; top: 10px; right: 10px; width: 36px; height: 36px; border: none; border-radius: 50%; background: rgba(0,0,0,.65); color: white; font-size: 25px; }
 .modal-carousel { position: relative; height: min(55vh, 440px); min-height: 240px; background: #f4f4f4; overflow: hidden; }
 .carousel-images { display: flex; height: 100%; transition: transform .3s ease; }
 .carousel-images img, .carousel-images video { width: 100%; height: 100%; flex: 0 0 100%; object-fit: contain; }
-.carousel-btn { position: absolute; z-index: 5; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border: none; border-radius: 50%; background: rgba(255,255,255,.9); color: #222; font-size: 22px; }
-.carousel-btn.prev { left: 10px; } .carousel-btn.next { right: 10px; }
 .dots { text-align: center; padding: 10px; }
 .dot { display: inline-block; width: 7px; height: 7px; margin: 0 3px; background: #ccc; border-radius: 50%; cursor: pointer; }
 .dot.active { background: #222; }

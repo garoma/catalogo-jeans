@@ -490,6 +490,7 @@ document.getElementById("painel-analise")
     atualizarListaPedidos();
 }
 
+
 function renderProdutos() {
     const grid = document.getElementById("produtos-grid");
     const pesquisa = document.getElementById("pesquisa-produto").value.toLowerCase().trim();
@@ -497,17 +498,25 @@ function renderProdutos() {
     const filtrados = produtos.map((produto, index) => ({ produto, index }))
         .filter(({ produto }) => {
             const categoriaOk = categoriaAtual === "Todos" || categoriaProduto(produto) === categoriaAtual;
-            return categoriaOk && produto.nome.toLowerCase().includes(pesquisa);
+            return categoriaOk && (produto.nome || "").toLowerCase().includes(pesquisa);
         });
 
     document.getElementById("quantidade-produtos").textContent = `${filtrados.length} modelos`;
     document.getElementById("sem-produtos").hidden = filtrados.length > 0;
 
     grid.innerHTML = filtrados.map(({ produto, index }) => {
-        const primeiraMidia = produto.midias[0];
-        const midia = primeiraMidia.tipo === "img"
-            ? `<img src="${primeiraMidia.src}" alt="${produto.nome}" loading="lazy">`
-            : `<video src="${primeiraMidia.src}" muted playsinline preload="metadata"></video><span class="selo-video">▶ Vídeo</span>`;
+        const primeiraMidia = produto.midias?.[0];
+
+        let midia = "";
+
+        if (primeiraMidia) {
+            const url = obterUrlMidiaJoker(primeiraMidia.src);
+
+            midia = primeiraMidia.tipo === "img"
+                ? `<img src="${url}" alt="${produto.nome}" loading="lazy">`
+                : `<video src="${url}" muted playsinline preload="metadata"></video>
+                   <span class="selo-video">▶ Vídeo</span>`;
+        }
 
         return `
             <article class="produto-card" onclick="openModal(${index})">
@@ -522,6 +531,7 @@ function renderProdutos() {
     }).join("");
 }
 
+
 function openModal(index) {
     currentProduct = index;
     modalPosition = 0;
@@ -531,12 +541,17 @@ function openModal(index) {
         <button class="carousel-btn prev" onclick="moveModalCarousel(-1)">‹</button>
         <button class="carousel-btn next" onclick="moveModalCarousel(1)">›</button>
         <div class="carousel-images" id="modal-images">
-            ${produto.midias.map(midia => midia.tipo === "video"
-                ? `<video src="${midia.src}" controls controlsList="nodownload" playsinline preload="metadata"></video>`
-                : `<img src="${midia.src}" alt="${produto.nome}">`).join("")}
+            ${produto.midias.map(midia => {
+                const url = obterUrlMidiaJoker(midia.src);
+
+                return midia.tipo === "video"
+                    ? `<video src="${url}" controls controlsList="nodownload" playsinline preload="metadata"></video>`
+                    : `<img src="${url}" alt="${produto.nome}">`;
+            }).join("")}
         </div>`;
 
     const quantidade = pecasPorGrade(produto);
+
     document.getElementById("modal-info").innerHTML = `
         <h2>${produto.nome}</h2>
         <div class="info-grade"><strong>Numeração:</strong> ${produto.tamanhos}<br><strong>Grade:</strong> ${quantidade} peças</div>
@@ -562,6 +577,28 @@ function openModal(index) {
     document.getElementById("modal").style.display = "block";
     document.body.style.overflow = "hidden";
     pauseAllVideos();
+}
+
+
+function obterUrlMidiaJoker(caminho) {
+
+    if (!caminho) return "";
+
+    // Mantém URLs completas.
+    if (/^https?:\/\//i.test(caminho)) {
+        return caminho;
+    }
+
+    // Remove barras iniciais e espaços.
+    const caminhoLimpo = caminho.trim().replace(/^\/+/, "");
+
+    // Codifica cada parte do caminho, preservando as barras.
+    const caminhoCodificado = caminhoLimpo
+        .split("/")
+        .map(parte => encodeURIComponent(parte))
+        .join("/");
+
+    return `https://garoma.github.io/catalogo-jeans/${caminhoCodificado}`;
 }
 
 function closeModal() {
@@ -1273,9 +1310,46 @@ async function editarProduto(id) {
     document.getElementById("produto-admin-nome").value = data.nome || "";
     document.getElementById("produto-admin-descricao").value = data.descricao || "";
     document.getElementById("produto-admin-categoria").value = data.categoria || "";
-    document.getElementById("produto-admin-preco").value = data.preco_venda || "";
+    document.getElementById("produto-admin-preco").value = data.preco_venda ?? "";
     document.getElementById("produto-admin-tamanhos").value = data.tamanhos || "";
     document.getElementById("produto-admin-grades").value = data.grades_maximas || 30;
+
+    // Recupera as mídias existentes.
+    midiasProdutoAtuais = Array.isArray(data.midias)
+        ? data.midias
+        : [];
+
+    // Limpa uma seleção anterior.
+    limparSelecaoImagensProduto();
+
+    // Mostra os caminhos das imagens existentes.
+    document.getElementById("produto-admin-midias").value =
+        JSON.stringify(midiasProdutoAtuais, null, 2);
+
+    // Mostra a pré-visualização das imagens existentes.
+    const preview = document.getElementById(
+        "preview-produto-imagens"
+    );
+
+    midiasProdutoAtuais.forEach((midia, index) => {
+        if (midia.tipo !== "img") return;
+
+        const bloco = document.createElement("div");
+        bloco.className = "produto-preview-item";
+
+        const imagem = document.createElement("img");
+        imagem.src = midia.src;
+        imagem.alt = `Imagem cadastrada ${index + 1}`;
+        imagem.loading = "lazy";
+
+        const legenda = document.createElement("small");
+        legenda.textContent = `Imagem cadastrada ${index + 1}`;
+
+        bloco.appendChild(imagem);
+        bloco.appendChild(legenda);
+
+        preview.appendChild(bloco);
+    });
 
     document.getElementById("titulo-form-produto").textContent =
         "Alterar produto";
@@ -1285,7 +1359,10 @@ async function editarProduto(id) {
     document.getElementById("formulario-gestao-produtos").hidden = false;
 
     document.getElementById("formulario-gestao-produtos")
-        .scrollIntoView({ behavior: "smooth", block: "start" });
+        .scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
 }
 
 function obterMidiasFormulario() {
@@ -1317,6 +1394,329 @@ function obterMidiasFormulario() {
 }
 
 
+// Mantenha apenas uma declaração de cada variável global.
+let midiasProdutoAtuais = [];
+let imagensProdutoSelecionadas = [];
+
+// Converte arquivo para Base64 puro.
+function arquivoParaBase64(arquivo) {
+    return new Promise((resolve, reject) => {
+        const leitor = new FileReader();
+
+        leitor.onload = () => {
+            const resultado = leitor.result;
+            resolve(resultado.split(",")[1]);
+        };
+
+        leitor.onerror = () => {
+            reject(new Error("Não foi possível ler a imagem."));
+        };
+
+        leitor.readAsDataURL(arquivo);
+    });
+}
+
+// Pré-visualiza as imagens selecionadas.
+function previsualizarImagensProduto(event) {
+
+    const arquivos = Array.from(event.target.files || []);
+
+    const preview = document.getElementById("preview-produto-imagens");
+    const status = document.getElementById("status-upload-produto");
+    const campoMidias = document.getElementById("produto-admin-midias");
+
+    let midias = [];
+
+    try {
+        midias = JSON.parse(campoMidias.value || "[]");
+        if (!Array.isArray(midias)) midias = [];
+    } catch {
+        midias = [];
+    }
+
+    // Remove caminhos da seleção anterior que ainda não foram enviados
+    midias = midias.filter(
+        caminho => !caminhosImagensPendentes.includes(caminho)
+    );
+
+    caminhosImagensPendentes = [];
+    imagensProdutoSelecionadas = [];
+
+    preview.innerHTML = "";
+    status.textContent = "";
+
+    const codigo = document.getElementById(
+        "produto-admin-codigo"
+    ).value.trim() || "produto";
+
+    arquivos.forEach((arquivo, indice) => {
+
+        const nomeArquivo = gerarNomeImagem(
+            arquivo,
+            codigo,
+            indice + 1
+        );
+
+        const caminho = `images/produtos/${nomeArquivo}`;
+
+        // Guarda o arquivo e seu nome definitivo
+        imagensProdutoSelecionadas.push({
+            arquivo,
+            nomeArquivo,
+            caminho,
+            enviada: false
+        });
+
+        caminhosImagensPendentes.push(caminho);
+
+        if (!midias.includes(caminho)) {
+            midias.push(caminho);
+        }
+
+        const imagem = document.createElement("img");
+
+        imagem.src = URL.createObjectURL(arquivo);
+        imagem.alt = arquivo.name;
+
+        imagem.style.width = "100px";
+        imagem.style.height = "100px";
+        imagem.style.objectFit = "cover";
+        imagem.style.borderRadius = "8px";
+        imagem.style.margin = "5px";
+
+        preview.appendChild(imagem);
+    });
+
+    campoMidias.value = JSON.stringify(midias, null, 2);
+
+    if (arquivos.length > 0) {
+        status.textContent =
+            `${arquivos.length} imagem(ns) selecionada(s).`;
+    }
+}
+
+// Gerar nome seguro para imagem
+function gerarNomeImagem(arquivo, codigo, indice) {
+
+    const extensao = arquivo.name
+        .split(".")
+        .pop()
+        .toLowerCase();
+
+    const codigoSeguro = String(codigo)
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-zA-Z0-9]/g, "-")
+        .replace(/-+/g, "-")
+        .replace(/^-|-$/g, "")
+        .toLowerCase();
+
+    return `${codigoSeguro}-${Date.now()}-${indice}.${extensao}`;
+}
+
+// Envia as imagens para a Edge Function existente.
+async function enviarImagensProduto(codigo, midias) {
+
+    const status = document.getElementById("status-upload-produto");
+
+    if (!codigo || !codigo.trim()) {
+        throw new Error("Informe o código do produto antes de enviar as imagens.");
+    }
+
+    const codigoArquivo = codigo
+        .trim()
+        .replace(/[^a-zA-Z0-9_-]/g, "-");
+
+    for (let i = 0; i < imagensProdutoSelecionadas.length; i++) {
+
+        const item = imagensProdutoSelecionadas[i];
+
+        // Não enviar novamente imagens já enviadas.
+        if (item.enviada) {
+            if (
+                item.midia &&
+                !midias.some(m => m.src === item.midia.src)
+            ) {
+                midias.push(item.midia);
+            }
+
+            continue;
+        }
+
+        const arquivo = item.arquivo;
+
+        if (arquivo.size > 4 * 1024 * 1024) {
+            throw new Error(
+                `A imagem ${arquivo.name} ultrapassa 4 MB.`
+            );
+        }
+
+        const extensoes = {
+            "image/jpeg": "jpg",
+            "image/png": "png",
+            "image/webp": "webp"
+        };
+
+        const extensao = extensoes[arquivo.type];
+
+        if (!extensao) {
+            throw new Error(
+                `Formato não permitido: ${arquivo.name}`
+            );
+        }
+
+        status.textContent =
+            `Enviando imagem ${i + 1} de ${imagensProdutoSelecionadas.length}...`;
+
+        const contentBase64 = await arquivoParaBase64(arquivo);
+
+        // Nome identificável pelo código do produto.
+        const nomeArquivo =
+            `${codigoArquivo}-${Date.now()}-${String(i + 1).padStart(2, "0")}.${extensao}`;
+
+        const { data, error } = await supabaseClient.functions.invoke(
+            "upload-imagens-github",
+            {
+                body: {
+                    nomeArquivo,
+                    contentBase64,
+                    contentType: arquivo.type
+                }
+            }
+        );
+
+        if (error) {
+            throw new Error(
+                `Erro no upload de ${arquivo.name}: ${error.message}`
+            );
+        }
+
+        if (!data?.sucesso || !data?.caminho) {
+            throw new Error(
+                data?.erro || "O GitHub não confirmou o envio."
+            );
+        }
+
+        item.midia = {
+            tipo: "img",
+            src: data.caminho
+        };
+
+        item.enviada = true;
+
+        if (!midias.some(m => m.src === data.caminho)) {
+            midias.push(item.midia);
+        }
+
+        document.getElementById("produto-admin-midias").value =
+            JSON.stringify(midias, null, 2);
+    }
+
+    status.textContent = imagensProdutoSelecionadas.length > 0
+        ? "Todas as imagens foram enviadas para o GitHub!"
+        : "";
+
+    return midias;
+}
+
+// Limpa a seleção somente depois que o produto for salvo.
+function limparSelecaoImagensProduto() {
+
+    imagensProdutoSelecionadas.forEach(item => {
+        if (item.previewUrl) {
+            URL.revokeObjectURL(item.previewUrl);
+        }
+    });
+
+    imagensProdutoSelecionadas = [];
+
+    const input = document.getElementById("produto-admin-imagens");
+    const preview = document.getElementById("preview-produto-imagens");
+    const status = document.getElementById("status-upload-produto");
+
+    if (input) {
+        input.value = "";
+    }
+
+    if (preview) {
+        preview.innerHTML = "";
+    }
+
+    if (status) {
+        status.textContent = "";
+    }
+}
+
+// Envia uma imagem para a Edge Function do GitHub.
+async function enviarImagemGitHub(arquivo) {
+    if (arquivo.size > 4 * 1024 * 1024) {
+        throw new Error(
+            `A imagem ${arquivo.name} ultrapassa o limite de 4 MB.`
+        );
+    }
+
+    const base64 = await arquivoParaBase64(arquivo);
+
+    const { data, error } = await supabaseClient.functions.invoke(
+        "upload-imagens-github",
+        {
+            body: {
+                base64,
+                tipo: arquivo.type
+            }
+        }
+    );
+
+    if (error) {
+        let detalhe = error.message;
+
+        try {
+            const resposta = await error.context.json();
+            detalhe = resposta.erro || detalhe;
+        } catch {
+            // Mantém a mensagem original.
+        }
+
+        throw new Error(detalhe);
+    }
+
+    if (!data?.sucesso || !data?.caminho) {
+        throw new Error(
+            data?.erro || "Não foi possível enviar a imagem."
+        );
+    }
+
+    return {
+        tipo: "img",
+        src: data.caminho
+    };
+}
+
+// Envia todas as imagens selecionadas.
+async function enviarImagensSelecionadas() {
+    const input = document.getElementById("produto-admin-imagens");
+    const status = document.getElementById(
+        "produto-admin-status-imagens"
+    );
+
+    const arquivos = Array.from(input.files || []);
+    const novasMidias = [];
+
+    for (let i = 0; i < arquivos.length; i++) {
+        status.textContent =
+            `Enviando imagem ${i + 1} de ${arquivos.length}...`;
+
+        const midia = await enviarImagemGitHub(arquivos[i]);
+        novasMidias.push(midia);
+    }
+
+    status.textContent = arquivos.length
+        ? "Imagens enviadas para o GitHub!"
+        : "";
+
+    return novasMidias;
+}
+
 async function salvarProduto(event) {
     event.preventDefault();
 
@@ -1329,7 +1729,7 @@ async function salvarProduto(event) {
     const mensagem = document.getElementById("produto-admin-mensagem");
 
     botao.disabled = true;
-    mensagem.textContent = "Salvando produto...";
+    mensagem.textContent = "Preparando produto...";
 
     try {
         const id = document.getElementById("produto-admin-id").value;
@@ -1341,8 +1741,7 @@ async function salvarProduto(event) {
             categoria: document.getElementById("produto-admin-categoria").value,
             preco_venda: Number(document.getElementById("produto-admin-preco").value),
             tamanhos: document.getElementById("produto-admin-tamanhos").value.trim(),
-            grades_maximas: Number(document.getElementById("produto-admin-grades").value),
-            //midias: obterMidiasFormulario()
+            grades_maximas: Number(document.getElementById("produto-admin-grades").value)
         };
 
         if (
@@ -1358,18 +1757,37 @@ async function salvarProduto(event) {
             throw new Error("Confira os campos obrigatórios do produto.");
         }
 
+        // Preserva as imagens que já estavam cadastradas.
+        const midias = [...midiasProdutoAtuais];
+
+        // Envia as imagens novas para o GitHub.
+        mensagem.textContent = "Enviando imagens...";
+
+        produto.midias = await enviarImagensProduto(
+            produto.codigo,
+            midias
+        );
+
+        // Atualiza o campo visual com os caminhos confirmados.
+        document.getElementById("produto-admin-midias").value =
+            JSON.stringify(produto.midias, null, 2);
+
+        // Salva o produto no Supabase.
+        mensagem.textContent = "Salvando produto...";
+
         const acao = id ? "atualizar" : "criar";
 
-        const { data, error } = await supabaseClient.functions.invoke(
-            "gerenciar-produtos",
-            {
-                body: {
-                    acao,
-                    id: id || null,
-                    produto
+        const { data, error } =
+            await supabaseClient.functions.invoke(
+                "gerenciar-produtos",
+                {
+                    body: {
+                        acao,
+                        id: id || null,
+                        produto
+                    }
                 }
-            }
-        );
+            );
 
         if (error) {
             let detalhe = error.message;
@@ -1378,35 +1796,46 @@ async function salvarProduto(event) {
                 const resposta = await error.context.json();
                 detalhe = resposta.erro || detalhe;
             } catch {
-                // Mantém a mensagem original se não houver resposta JSON.
+                // Mantém a mensagem original.
             }
 
             throw new Error(detalhe);
         }
 
         if (!data?.sucesso) {
-            throw new Error(data?.erro || "Não foi possível salvar o produto.");
+            throw new Error(
+                data?.erro || "Não foi possível salvar o produto."
+            );
         }
 
-        mensagem.textContent =
-            id ? "Produto alterado com sucesso!" : "Produto cadastrado com sucesso!";
+        mensagem.textContent = id
+            ? "Produto alterado com sucesso!"
+            : "Produto cadastrado com sucesso!";
 
+        // Atualiza a lista e o catálogo.
         await carregarGestaoProdutos();
         await carregarProdutos();
 
+        // Limpa somente depois da confirmação do cadastro.
+        limparSelecaoImagensProduto();
+        midiasProdutoAtuais = [];
+
         limparFormularioProduto();
 
-        document.getElementById("formulario-gestao-produtos").hidden = true;
+        document.getElementById(
+            "formulario-gestao-produtos"
+        ).hidden = true;
 
     } catch (erro) {
         console.error("Erro ao salvar produto:", erro);
-        mensagem.textContent = erro.message || "Não foi possível salvar o produto.";
+
+        mensagem.textContent =
+            erro.message || "Não foi possível salvar o produto.";
 
     } finally {
         botao.disabled = false;
     }
 }
-
 
 async function alterarAtivoProduto(id, ativo) {
     const acao = ativo ? "ativar" : "desativar";
@@ -1466,16 +1895,45 @@ function cancelarEdicaoProduto() {
     document.getElementById("formulario-gestao-produtos").hidden = true;
 }
 
+
 function limparFormularioProduto() {
-    document.getElementById("produto-admin-id").value = "";
-    document.getElementById("produto-admin-codigo").value = "";
-    document.getElementById("produto-admin-nome").value = "";
-    document.getElementById("produto-admin-descricao").value = "";
-    document.getElementById("produto-admin-categoria").value = "";
-    document.getElementById("produto-admin-preco").value = "";
-    document.getElementById("produto-admin-tamanhos").value = "";
-    document.getElementById("produto-admin-grades").value = "30";
-    document.getElementById("produto-admin-mensagem").textContent = "";
+
+    const campos = [
+        "produto-admin-id",
+        "produto-admin-codigo",
+        "produto-admin-nome",
+        "produto-admin-descricao",
+        "produto-admin-categoria",
+        "produto-admin-preco",
+        "produto-admin-tamanhos",
+        "produto-admin-midias"
+    ];
+
+    campos.forEach(id => {
+        const elemento = document.getElementById(id);
+
+        if (elemento) {
+            elemento.value = "";
+        } else {
+            console.warn("Campo não encontrado:", id);
+        }
+    });
+
+    const grades = document.getElementById("produto-admin-grades");
+
+    if (grades) {
+        grades.value = "30";
+    }
+
+    midiasProdutoAtuais = [];
+
+    limparSelecaoImagensProduto();
+
+    const mensagem = document.getElementById("produto-admin-mensagem");
+
+    if (mensagem) {
+        mensagem.textContent = "";
+    }
 }
 
 // ================================
